@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0d0e">
+  <meta name="description" content="Shekhar Singh — B.Tech student, developer, and builder.">
+  <title>Shekhar Singh — Developer &amp; Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter+Tight:wght@200;300;400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="loader" id="loader" aria-hidden="true" hidden>
+    <span class="eyebrow">Shekhar Singh</span>
+    <span class="loader__count" id="loader-count">00</span>
+    <span class="eyebrow muted">Developing the page</span>
+    <span class="loader__line"></span>
+  </div>
+
+  <canvas class="particle-field" id="particle-field" aria-hidden="true"></canvas>
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+  <div class="scroll-rail" aria-hidden="true"><span id="scroll-progress"></span></div>
+
+  <header class="site-header" id="site-header">
+    <a class="wordmark" href="#top" aria-label="Shekhar Singh, back to top">Shekhar<br>Singh</a>
+    <nav class="desktop-nav eyebrow" aria-label="Main navigation">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <button class="motion-toggle eyebrow" id="motion-toggle" type="button" aria-pressed="true">
+        Motion <span class="toggle-track" aria-hidden="true"><i></i></span>
+      </button>
+    </nav>
+  </header>
+
+  <button class="menu-trigger eyebrow" id="menu-trigger" type="button" aria-expanded="false" aria-controls="menu-panel">
+    <span>Menu</span><i aria-hidden="true"></i>
+  </button>
+  <nav class="menu-panel" id="menu-panel" aria-label="Full-screen navigation" aria-hidden="true" inert>
+    <button class="menu-close eyebrow" id="menu-close" type="button">Close <span aria-hidden="true">×</span></button>
+    <a class="display" href="#work">Work</a>
+    <a class="display" href="#about">About</a>
+    <a class="display" href="#contact">Contact</a>
+  </nav>
+
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme">
+    <span aria-hidden="true"></span>
+  </button>
+
+  <main id="top">
+    <section class="hero pin" id="hero" aria-label="Introduction">
+      <div class="sticky-stage">
+        <p class="hero-kicker eyebrow muted">B.Tech student · Developer · Builder</p>
+        <h1 class="hero-title display" id="hero-title">
+          <span class="line"><span>Data</span></span>
+          <span class="line line--right"><span>Developer</span></span>
+        </h1>
+        <p class="hero-title hero-title--alternate display" id="hero-title-alternate" aria-hidden="true">
+          <span class="line"><span>B.Tech</span></span>
+          <span class="line line--right"><span>Student</span></span>
+        </p>
+        <div class="hero-foot eyebrow muted">
+          <span>Building useful things with data<br>Open to internships</span>
+          <a href="#intro">Scroll to explore <span aria-hidden="true">↓</span></a>
+        </div>
+        <span class="hero-index eyebrow" aria-hidden="true">Portfolio / 2026</span>
+      </div>
+    </section>
+
+    <section class="intro pin" id="intro" aria-label="Introduction">
+      <div class="sticky-stage intro-stage">
+        <p class="intro-copy" id="intro-copy">I build data and web projects while studying B.Tech. I like turning messy data into something people can actually use. Right now I’m looking for internships where I can keep learning by shipping.</p>
+        <span class="section-index eyebrow muted">01 — A little about what I do</span>
+      </div>
+    </section>
+
+    <section class="work pin" id="work" aria-labelledby="work-heading">
+      <div class="sticky-stage work-stage">
+        <div class="section-label eyebrow muted">
+          <span class="label-rule" aria-hidden="true"></span>
+          <h2 id="work-heading">Selected work</h2>
+          <span class="project-count" id="project-count">01 / 04</span>
+        </div>
+        <div class="project-copy-list" id="project-copy-list"></div>
+        <noscript>
+          <article class="noscript-project">
+            <h3 class="display">Online Learning Engagement Analysis</h3>
+            <p>A Streamlit dashboard that analyses how students engage with online learning.</p>
+          </article>
+        </noscript>
+        <canvas class="project-art" id="project-art" width="900" height="560" aria-hidden="true"></canvas>
+        <nav class="project-tabs" id="project-tabs" aria-label="Select a project"></nav>
+        <span class="section-index eyebrow muted">02 — Selected projects</span>
+      </div>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-heading">
+      <div class="section-label eyebrow muted reveal">
+        <span class="label-rule" aria-hidden="true"></span>
+        <h2>About</h2>
+      </div>
+      <div class="about-head reveal" id="about-head">
+        <div class="portrait-wrap" id="portrait-wrap">
+          <canvas id="portrait" width="480" height="600" aria-hidden="true"></canvas>
+          <span class="portrait-tag eyebrow">Portrait placeholder</span>
+        </div>
+        <h2 class="about-title display" id="about-heading">
+          <span class="line"><span>Hi, I’m</span></span>
+          <span class="line line--indent"><span>Shekhar.</span></span>
+        </h2>
+      </div>
+      <p class="about-caption eyebrow muted">Move through the image. Let it develop.</p>
+      <div class="about-columns reveal">
+        <div>
+          <p>I’m currently doing my B.Tech and spending most of my time building projects that teach me something new.</p>
+          <p>Write two or three lines here about what you enjoy, what you’re learning and what you want to do next.</p>
+          <div class="pill-row eyebrow">
+            <a class="pill" href="#contact">Email ↗</a>
+            <a class="pill" href="#contact">LinkedIn ↗</a>
+          </div>
+        </div>
+        <p class="muted">Studying B.Tech. Tools: Python, Streamlit. Looking for internships. Add your interests here.</p>
+      </div>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track display" id="marquee-track">
+          <span>Python</span><span class="marquee-dot">•</span><span>Streamlit</span><span class="marquee-dot">•</span>
+          <span>Data analysis</span><span class="marquee-dot">•</span><span>Dashboards</span><span class="marquee-dot">•</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-heading">
+      <div class="contact-heading reveal">
+        <h2 class="display" id="contact-heading"><span>Let’s</span><span>Connect!</span></h2>
+      </div>
+      <div class="contact-rows reveal">
+        <div class="contact-row">
+          <span class="eyebrow muted">Email</span>
+          <span id="email-address">your.email@example.com</span>
+          <button class="pill eyebrow" id="copy-email" type="button">Copy</button>
+        </div>
+        <div class="contact-row">
+          <span class="eyebrow muted">LinkedIn</span>
+          <span>linkedin.com/in/your-name</span>
+          <a class="pill eyebrow" href="#contact">Open ↗</a>
+        </div>
+        <div class="contact-row">
+          <span class="eyebrow muted">GitHub</span>
+          <span>github.com/your-name</span>
+          <a class="pill eyebrow" href="#contact">Open ↗</a>
+        </div>
+        <p class="copy-status eyebrow muted" id="copy-status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer eyebrow muted">
+    <span>B.Tech student · Developer</span>
+    <button id="back-to-top" type="button">One more stir before you go?</button>
+    <span>© 2026 <a href="#top">Back to top ↑</a></span>
+  </footer>
+</body>
+</html>
