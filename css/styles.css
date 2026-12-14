@@ -306,6 +306,31 @@ body.menu-is-open { overflow: hidden; }
 .is-ready .line > span, .line.is-ready > span { transform: none; }
 .line--right { text-align: right; }
 .hero-title--alternate { opacity: 0; pointer-events: none; }
+.hero-title.is-leaving .line:first-child > span {
+  transform: translateY(-112%);
+  opacity: 0;
+}
+.hero-title.is-leaving .line:nth-child(2) > span {
+  transform: translateY(112%);
+  opacity: 0;
+}
+.hero-title.is-leaving .line > span {
+  transition: transform .48s cubic-bezier(.7, 0, .2, 1), opacity .2s ease;
+  filter: blur(7px);
+}
+.hero-title.is-entering .line:first-child > span {
+  transform: translateY(112%);
+  opacity: 0;
+  filter: blur(8px);
+}
+.hero-title.is-entering .line:nth-child(2) > span {
+  transform: translateY(-112%);
+  opacity: 0;
+  filter: blur(8px);
+}
+.hero-title.is-entering .line > span {
+  transition: none;
+}
 .hero-foot {
   position: absolute;
   right: 5vw;

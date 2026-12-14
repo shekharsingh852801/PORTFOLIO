@@ -26,6 +26,7 @@ export default function Portfolio() {
         <nav className="desktop-nav eyebrow" aria-label="Main navigation">
           <a href="#work">Work</a>
           <a href="#about">About</a>
+          <a href="#work">Playground</a>
           <a href="#contact">Contact</a>
           <button className="motion-toggle eyebrow" id="motion-toggle" type="button" aria-pressed="true">
             Motion <span className="toggle-track" aria-hidden="true"><i /></span>
@@ -52,7 +53,6 @@ export default function Portfolio() {
       <main id="top">
         <section className="hero pin" id="hero" aria-label="Introduction">
           <div className="sticky-stage">
-            <p className="hero-kicker eyebrow muted">B.Tech student · Developer · Builder</p>
             <h1 className="hero-title display" id="hero-title">
               <span className="line"><span>Data</span></span>
               <span className="line line--right"><span>Developer</span></span>
@@ -62,10 +62,9 @@ export default function Portfolio() {
               <span className="line line--right"><span>Student</span></span>
             </p>
             <div className="hero-foot eyebrow muted">
-              <span>Building useful things with data<br />Open to internships</span>
+              <span>B.Tech Student · Developer · Builder<br />Open to internships</span>
               <a href="#intro">Scroll to explore <span aria-hidden="true">↓</span></a>
             </div>
-            <span className="hero-index eyebrow" aria-hidden="true">Portfolio / 2026</span>
           </div>
         </section>
 
