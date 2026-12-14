@@ -1,6 +1,6 @@
 import { requireAdmin } from "../../../../lib/backend/admin-api.mjs";
 import { getDatabase } from "../../../../lib/backend/database.mjs";
-import { validateSiteContent } from "../../../../lib/site-content.mjs";
+import { DEFAULT_SITE_CONTENT, validateSiteContent } from "../../../../lib/site-content.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,6 +13,13 @@ function authFailure(auth) {
 export async function GET(request) {
   const auth = requireAdmin(request);
   if (!auth.ok) return authFailure(auth);
+
+  if (process.env.NODE_ENV !== "production" && !process.env.DATABASE_URL) {
+    return Response.json(
+      { content: DEFAULT_SITE_CONTENT, updatedAt: null, localPreview: true },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
 
   try {
     const sql = getDatabase();
@@ -49,6 +56,13 @@ export async function PUT(request) {
   const content = validateSiteContent(payload);
   if (!content) {
     return Response.json({ error: "Some content fields are invalid. Review the limits and links." }, { status: 400 });
+  }
+
+  if (process.env.NODE_ENV !== "production" && !process.env.DATABASE_URL) {
+    return Response.json(
+      { content, updatedAt: new Date().toISOString(), localPreview: true },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   try {

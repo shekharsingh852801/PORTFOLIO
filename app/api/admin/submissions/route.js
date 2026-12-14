@@ -13,6 +13,13 @@ export async function GET(request) {
   const auth = requireAdmin(request);
   if (!auth.ok) return authFailure(auth);
 
+  if (process.env.NODE_ENV !== "production" && !process.env.DATABASE_URL) {
+    return Response.json(
+      { submissions: [], localPreview: true },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   try {
     const sql = getDatabase();
     const submissions = await sql`

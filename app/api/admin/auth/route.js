@@ -50,6 +50,27 @@ export async function POST(request) {
     return Response.json({ error: "Admin login is not configured on the server." }, { status: 503 });
   }
 
+  if (process.env.NODE_ENV !== "production" && !process.env.DATABASE_URL) {
+    const passwordMatches = await verifyAdminPassword(payload.password, configuration.passwordHash);
+    const emailMatches = payload.email.trim().toLowerCase() === configuration.email;
+    if (!passwordMatches || !emailMatches) {
+      return Response.json({ error: "Email or password is incorrect." }, { status: 401 });
+    }
+
+    const token = createAdminSession(configuration.email, configuration.sessionSecret);
+    const secure = "";
+    return Response.json(
+      { message: "Login successful.", localPreview: true },
+      {
+        status: 200,
+        headers: {
+          "Set-Cookie": `${ADMIN_COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${ADMIN_SESSION_MAX_AGE}${secure}`,
+          "Cache-Control": "no-store",
+        },
+      },
+    );
+  }
+
   try {
     const sql = getDatabase();
     const addressHash = hashRequestAddress(request, configuration.sessionSecret);
