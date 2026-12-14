@@ -5,8 +5,8 @@ import {
   createAdminSession,
   verifyAdminPassword,
   verifyAdminSession,
-} from "../lib/backend/admin-auth.mjs";
-import { DEFAULT_SITE_CONTENT, validateSiteContent } from "../lib/site-content.mjs";
+} from "../lib/auth/admin-auth.mjs";
+import { DEFAULT_SITE_CONTENT, validateSiteContent } from "../lib/content/site-content-schema.mjs";
 
 test("admin sessions are signed, expire, and reject tampering", () => {
   const secret = "a".repeat(32);

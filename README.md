@@ -54,3 +54,16 @@ Particle paths are cached on resize, and cursor/spark motion is normalized to a
 60 Hz reference so effect speed stays consistent across display refresh rates.
 Selected Work uses scroll-synced golden-star reveals with consistent project pacing
 on desktop and mobile.
+
+## Project structure
+
+- `app/` — Next.js routes, layouts, and API endpoints
+- `components/portfolio/` — public portfolio UI and effects integration
+- `components/admin/` — admin login and dashboard UI
+- `lib/auth/` — admin session and authorization helpers
+- `lib/db/` — database client
+- `lib/content/` — CMS schema, validation, and content access
+- `lib/portfolio/` — browser-only portfolio effects
+- `db/` — database schema
+- `scripts/` — migrations and credential helpers
+- `tests/` — backend validation and authentication tests

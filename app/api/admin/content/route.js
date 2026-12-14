@@ -1,6 +1,6 @@
-import { requireAdmin } from "../../../../lib/backend/admin-api.mjs";
-import { getDatabase } from "../../../../lib/backend/database.mjs";
-import { DEFAULT_SITE_CONTENT, validateSiteContent } from "../../../../lib/site-content.mjs";
+import { requireAdmin } from "../../../../lib/auth/admin-api.mjs";
+import { getDatabase } from "../../../../lib/db/client.mjs";
+import { DEFAULT_SITE_CONTENT, validateSiteContent } from "../../../../lib/content/site-content-schema.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

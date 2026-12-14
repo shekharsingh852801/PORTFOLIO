@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import nextEnv from "@next/env";
 import { neon } from "@neondatabase/serverless";
-import { DEFAULT_SITE_CONTENT } from "../lib/site-content.mjs";
+import { DEFAULT_SITE_CONTENT } from "../lib/content/site-content-schema.mjs";
 
 nextEnv.loadEnvConfig(process.cwd());
 

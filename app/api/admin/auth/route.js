@@ -5,8 +5,8 @@ import {
   getAdminConfiguration,
   hashRequestAddress,
   verifyAdminPassword,
-} from "../../../../lib/backend/admin-auth.mjs";
-import { getDatabase } from "../../../../lib/backend/database.mjs";
+} from "../../../../lib/auth/admin-auth.mjs";
+import { getDatabase } from "../../../../lib/db/client.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { init } from "../lib/portfolio/effects";
-import { Chrome } from "./portfolio/Chrome";
+import { init } from "../../lib/portfolio/effects";
+import { Chrome } from "./Chrome";
 import {
   AboutSection,
   ContactSection,
@@ -10,7 +10,7 @@ import {
   HeroSection,
   IntroSection,
   WorkSection,
-} from "./portfolio/Sections";
+} from "./Sections";
 
 export default function Portfolio({ siteContent }) {
   useEffect(() => init(siteContent), [siteContent]);

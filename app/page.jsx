@@ -1,5 +1,5 @@
-import Portfolio from "../components/Portfolio";
-import { getSiteContent } from "../lib/backend/site-content.mjs";
+import Portfolio from "../components/portfolio/Portfolio";
+import { getSiteContent } from "../lib/content/site-content.mjs";
 
 export const dynamic = "force-dynamic";
 

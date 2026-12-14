@@ -1,5 +1,5 @@
-import { requireAdmin } from "../../../../lib/backend/admin-api.mjs";
-import { getDatabase } from "../../../../lib/backend/database.mjs";
+import { requireAdmin } from "../../../../lib/auth/admin-api.mjs";
+import { getDatabase } from "../../../../lib/db/client.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

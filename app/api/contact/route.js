@@ -1,6 +1,6 @@
 import { Resend } from "resend";
-import { getDatabase } from "../../../lib/backend/database.mjs";
-import { validateContactSubmission } from "../../../lib/backend/validation.mjs";
+import { getDatabase } from "../../../lib/db/client.mjs";
+import { validateContactSubmission } from "../../../lib/content/contact-validation.mjs";
 
 export const runtime = "nodejs";
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateContactSubmission } from "../lib/backend/validation.mjs";
+import { validateContactSubmission } from "../lib/content/contact-validation.mjs";
 
 test("normalizes valid contact submissions", () => {
   assert.deepEqual(

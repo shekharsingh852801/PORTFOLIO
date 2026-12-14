@@ -5,7 +5,7 @@ import {
   ADMIN_COOKIE_NAME,
   getAdminConfiguration,
   verifyAdminSession,
-} from "../../lib/backend/admin-auth.mjs";
+} from "../../lib/auth/admin-auth.mjs";
 
 export const dynamic = "force-dynamic";
 
