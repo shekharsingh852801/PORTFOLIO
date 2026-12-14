@@ -24,4 +24,5 @@ a React effect. The implementation keeps listeners and animation frames cleaned
 up when the component unmounts.
 Particle paths are cached on resize, and cursor/spark motion is normalized to a
 60 Hz reference so effect speed stays consistent across display refresh rates.
-Selected Work uses longer per-project scroll stages for a slower, more relaxed reveal.
+Selected Work uses scroll-synced golden-star reveals with consistent project pacing
+on desktop and mobile.

@@ -37,16 +37,16 @@ export function WorkSection() {
         <div className="section-label eyebrow muted">
           <span className="label-rule" aria-hidden="true" />
           <h2 id="work-heading">Selected work</h2>
-          <span className="project-count" id="project-count">01 / 04</span>
+          <span className="project-count" id="project-count">01 / 05</span>
         </div>
         <div className="project-copy-list" id="project-copy-list" />
         <noscript>
           <article className="noscript-project">
             <h3 className="display">Online Learning Engagement Analysis</h3>
-            <p>A Streamlit dashboard that analyses how students engage with online learning.</p>
+            <p>A <strong>Streamlit dashboard</strong> exploring how students engage with online learning.</p>
           </article>
         </noscript>
-        <canvas className="project-art" id="project-art" width="900" height="560" aria-hidden="true" />
+        <canvas className="project-art" id="project-art" width="1060" height="680" aria-hidden="true" />
         <nav className="project-tabs" id="project-tabs" aria-label="Select a project" />
         <span className="section-index eyebrow muted">02 — Selected projects</span>
       </div>
