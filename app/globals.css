@@ -507,16 +507,17 @@ body.is-work-active #theme-toggle { visibility: hidden; }
   font-size: 8px;
   letter-spacing: .08em;
 }
-.about-caption { margin: 4vh 0 6vh; text-align: center; }
+.about-caption { margin: 4vh 0 6vh; text-align: left; }
 .about-columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 7vw;
-  width: min(920px, 78vw);
-  margin: 0 0 0 auto;
+  width: 100%;
+  margin: 0 auto 0 0;
   font-size: 13px;
 }
 .about-columns p { max-width: 380px; margin: 0 0 14px; }
+.about-columns > p { justify-self: end; text-align: right; }
 .pill-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .pill {
   display: inline-flex;
