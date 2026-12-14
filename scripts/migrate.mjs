@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import nextEnv from "@next/env";
 import { neon } from "@neondatabase/serverless";
+import { DEFAULT_SITE_CONTENT } from "../lib/site-content.mjs";
 
 nextEnv.loadEnvConfig(process.cwd());
 
@@ -19,5 +20,11 @@ const sql = neon(databaseUrl);
 for (const statement of statements) {
   await sql.query(statement);
 }
+
+await sql`
+  INSERT INTO site_content (id, content)
+  VALUES (1, ${JSON.stringify(DEFAULT_SITE_CONTENT)}::jsonb)
+  ON CONFLICT (id) DO NOTHING
+`;
 
 console.log(`Database migration complete (${statements.length} statements).`);

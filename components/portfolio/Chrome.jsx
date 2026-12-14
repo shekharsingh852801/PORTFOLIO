@@ -1,6 +1,7 @@
 "use client";
 
-export function Chrome() {
+export function Chrome({ brandName }) {
+  const [firstName, ...lastName] = brandName.split(/\s+/);
   return (
     <>
       <canvas className="particle-field" id="particle-field" aria-hidden="true" />
@@ -8,8 +9,8 @@ export function Chrome() {
       <div className="scroll-rail" aria-hidden="true"><span id="scroll-progress" /></div>
 
       <header className="site-header" id="site-header">
-        <a className="wordmark" href="#top" aria-label="Shekhar Singh, back to top">
-          Shekhar<br />Singh
+        <a className="wordmark" href="#top" aria-label={`${brandName}, back to top`}>
+          {firstName}<br />{lastName.join(" ")}
         </a>
         <nav className="desktop-nav eyebrow" aria-label="Main navigation">
           <a href="#work">Work</a>

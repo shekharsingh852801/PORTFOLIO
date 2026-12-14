@@ -1,5 +1,5 @@
-import { neon } from "@neondatabase/serverless";
 import { Resend } from "resend";
+import { getDatabase } from "../../../lib/backend/database.mjs";
 import { validateContactSubmission } from "../../../lib/backend/validation.mjs";
 
 export const runtime = "nodejs";
@@ -7,14 +7,6 @@ export const runtime = "nodejs";
 const RATE_LIMIT = 3;
 const RATE_WINDOW_MINUTES = 10;
 const MAX_REQUEST_BYTES = 16 * 1024;
-
-function getDatabase() {
-  const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl) {
-    throw new Error("DATABASE_URL is not configured.");
-  }
-  return neon(databaseUrl);
-}
 
 async function sendNotification(submission) {
   const { RESEND_API_KEY, CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL } = process.env;

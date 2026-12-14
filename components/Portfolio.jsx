@@ -12,8 +12,8 @@ import {
   WorkSection,
 } from "./portfolio/Sections";
 
-export default function Portfolio() {
-  useEffect(() => init(), []);
+export default function Portfolio({ siteContent }) {
+  useEffect(() => init(siteContent), [siteContent]);
 
   return (
     <>
@@ -23,16 +23,16 @@ export default function Portfolio() {
         <span className="eyebrow muted">Developing the page</span>
         <span className="loader__line" />
       </div>
-      <Chrome />
+      <Chrome brandName={siteContent.brandName} />
 
       <main id="top">
-        <HeroSection />
-        <IntroSection />
-        <WorkSection />
-        <AboutSection />
-        <ContactSection />
+        <HeroSection content={siteContent} />
+        <IntroSection content={siteContent} />
+        <WorkSection content={siteContent} />
+        <AboutSection content={siteContent} />
+        <ContactSection content={siteContent} />
       </main>
-      <Footer />
+      <Footer content={siteContent} />
     </>
   );
 }

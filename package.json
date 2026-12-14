@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "start": "next start",
     "build": "next build",
     "db:migrate": "node scripts/migrate.mjs",
+    "admin:hash-password": "node scripts/hash-admin-password.mjs",
     "test": "node --test"
   },
   "dependencies": {

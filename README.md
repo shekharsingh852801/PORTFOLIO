@@ -23,6 +23,20 @@ Apply the idempotent database schema:
 npm run db:migrate
 ```
 
+## Admin CMS
+
+The admin panel is available at `/admin`; signed-out visitors are redirected to
+`/admin/login`. Configure `ADMIN_EMAIL` and `ADMIN_SESSION_SECRET` in
+`.env.local`. Generate a password hash in an interactive terminal with
+`npm run admin:hash-password`, then copy its output into `ADMIN_PASSWORD_HASH`.
+Generate the session secret with `openssl rand -hex 32`. Do not commit these
+values.
+
+The dashboard edits homepage text, project details/links, skills, contact and
+social links, footer copy, and search metadata. It also provides a protected
+inbox to review, mark read/unread, and delete contact messages. Changes are
+stored in Postgres and reflected by the public site on the next request.
+
 Run the app with `npm run dev`. For production, deploy as a Next.js Node.js
 application (not a static export) with the same environment variables. Contact
 submissions are limited to three per email address in a ten-minute window;
