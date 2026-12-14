@@ -496,24 +496,16 @@ body.is-work-active #theme-toggle { visibility: hidden; }
   grid-row: 1;
   width: 100%;
   aspect-ratio: 4 / 5;
-  border: 1px solid rgba(226, 197, 135, .32);
-  background:
-    radial-gradient(ellipse at 50% 45%, rgba(205, 170, 104, .14), transparent 58%),
-    linear-gradient(135deg, #1c3028, #0b100e);
+  background: var(--bg);
 }
-.portrait-wrap canvas { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 14px rgba(var(--accent), .22)) drop-shadow(0 0 30px rgba(var(--accent), .1)); }
+.portrait-wrap canvas { display: block; width: 100%; height: 100%; }
 .portrait-tag {
   position: absolute;
   right: 8px;
   bottom: 8px;
-  padding: 5px 8px;
-  border: 1px solid rgba(226, 197, 135, .38);
-  border-radius: 2px;
-  background: rgba(13, 13, 15, .72);
-  color: #eee;
+  color: var(--muted);
   font-size: 8px;
   letter-spacing: .08em;
-  backdrop-filter: blur(8px);
 }
 .about-caption { margin: 4vh 0 6vh; text-align: center; }
 .about-columns {
