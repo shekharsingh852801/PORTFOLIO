@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 export function HeroSection() {
   return (
     <section className="hero pin" id="hero" aria-label="Introduction">
@@ -94,6 +96,37 @@ export function AboutSection() {
 }
 
 export function ContactSection() {
+  const [submissionStatus, setSubmissionStatus] = useState({ type: "", message: "" });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function submitContactForm(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setIsSubmitting(true);
+    setSubmissionStatus({ type: "", message: "" });
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        setSubmissionStatus({ type: "error", message: result.error || "Unable to send your message." });
+        return;
+      }
+
+      form.reset();
+      setSubmissionStatus({ type: "success", message: "Thanks — your message has been received." });
+    } catch {
+      setSubmissionStatus({ type: "error", message: "Connection problem. Please try again later." });
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <section className="contact" id="contact" aria-labelledby="contact-heading">
       <div className="contact-heading reveal">
@@ -117,6 +150,32 @@ export function ContactSection() {
         </div>
         <p className="copy-status eyebrow muted" id="copy-status" aria-live="polite" />
       </div>
+      <form className="contact-form reveal" onSubmit={submitContactForm}>
+        <label className="contact-field">
+          <span className="eyebrow muted">Name</span>
+          <input name="name" type="text" autoComplete="name" maxLength={100} required />
+        </label>
+        <label className="contact-field">
+          <span className="eyebrow muted">Email</span>
+          <input name="email" type="email" autoComplete="email" maxLength={254} required />
+        </label>
+        <label className="contact-field">
+          <span className="eyebrow muted">Message</span>
+          <textarea name="message" rows={5} maxLength={5000} required />
+        </label>
+        <label className="contact-honeypot" aria-hidden="true">
+          Website
+          <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+        </label>
+        <div className="contact-form-footer">
+          <p className={`contact-form-status eyebrow ${submissionStatus.type}`} role="status" aria-live="polite">
+            {submissionStatus.message}
+          </p>
+          <button className="pill eyebrow" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Sending…" : "Send message"}
+          </button>
+        </div>
+      </form>
     </section>
   );
 }
