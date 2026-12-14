@@ -1,4 +1,4 @@
-import "../css/styles.css";
+import "./globals.css";
 
 export const metadata = {
   title: "Shekhar Singh — Developer & Builder",
