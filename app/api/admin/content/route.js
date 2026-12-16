@@ -14,7 +14,7 @@ export async function GET(request) {
   const auth = requireAdmin(request);
   if (!auth.ok) return authFailure(auth);
 
-  if (process.env.NODE_ENV !== "production" && !process.env.DATABASE_URL) {
+  if (process.env.NODE_ENV !== "production" && !process.env.MONGODB_URI) {
     return Response.json(
       { content: DEFAULT_SITE_CONTENT, updatedAt: null, localPreview: true },
       { headers: { "Cache-Control": "no-store" } },
@@ -22,13 +22,13 @@ export async function GET(request) {
   }
 
   try {
-    const sql = getDatabase();
-    const [record] = await sql`SELECT content, updated_at FROM site_content WHERE id = 1`;
+    const db = await getDatabase();
+    const record = await db.collection("site_content").findOne({ _id: "main" });
     if (!record) {
       return Response.json({ error: "Site content is not initialized. Run the database migration." }, { status: 503 });
     }
     return Response.json(
-      { content: record.content, updatedAt: record.updated_at },
+      { content: record.content, updatedAt: record.updatedAt.toISOString() },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
@@ -58,7 +58,7 @@ export async function PUT(request) {
     return Response.json({ error: "Some content fields are invalid. Review the limits and links." }, { status: 400 });
   }
 
-  if (process.env.NODE_ENV !== "production" && !process.env.DATABASE_URL) {
+  if (process.env.NODE_ENV !== "production" && !process.env.MONGODB_URI) {
     return Response.json(
       { content, updatedAt: new Date().toISOString(), localPreview: true },
       { headers: { "Cache-Control": "no-store" } },
@@ -66,18 +66,17 @@ export async function PUT(request) {
   }
 
   try {
-    const sql = getDatabase();
-    const [record] = await sql`
-      UPDATE site_content
-      SET content = ${JSON.stringify(content)}::jsonb, updated_at = NOW()
-      WHERE id = 1
-      RETURNING content, updated_at
-    `;
-    if (!record) {
+    const db = await getDatabase();
+    const updatedAt = new Date();
+    const result = await db.collection("site_content").updateOne(
+      { _id: "main" },
+      { $set: { content, updatedAt } },
+    );
+    if (!result.matchedCount) {
       return Response.json({ error: "Site content is not initialized. Run the database migration." }, { status: 503 });
     }
     return Response.json(
-      { content: record.content, updatedAt: record.updated_at },
+      { content, updatedAt: updatedAt.toISOString() },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

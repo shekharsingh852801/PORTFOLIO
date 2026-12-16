@@ -55,25 +55,27 @@ export async function POST(request) {
   }
 
   try {
-    const sql = getDatabase();
-    const [recentSubmissions] = await sql`
-      SELECT COUNT(*)::int AS count
-      FROM contact_submissions
-      WHERE email = ${submission.email}
-        AND created_at >= NOW() - (${RATE_WINDOW_MINUTES} * INTERVAL '1 minute')
-    `;
+    const db = await getDatabase();
+    const cutoff = new Date(Date.now() - RATE_WINDOW_MINUTES * 60 * 1000);
+    const recentCount = await db.collection("contact_submissions").countDocuments({
+      email: submission.email,
+      createdAt: { $gte: cutoff },
+    });
 
-    if (recentSubmissions.count >= RATE_LIMIT) {
+    if (recentCount >= RATE_LIMIT) {
       return Response.json(
         { error: "Too many messages. Please try again in a few minutes." },
         { status: 429, headers: { "Retry-After": String(RATE_WINDOW_MINUTES * 60) } },
       );
     }
 
-    await sql`
-      INSERT INTO contact_submissions (name, email, message)
-      VALUES (${submission.name}, ${submission.email}, ${submission.message})
-    `;
+    await db.collection("contact_submissions").insertOne({
+      name: submission.name,
+      email: submission.email,
+      message: submission.message,
+      isRead: false,
+      createdAt: new Date(),
+    });
 
     await sendNotification(submission);
     return Response.json({ message: "Your message has been received." }, { status: 201 });
