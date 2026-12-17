@@ -14,7 +14,7 @@ export function HeroSection({ content }) {
           <span>{content.hero.tagline.split("\n").map((line, index) => (
             <span key={line}>{index > 0 && <br />}{line}</span>
           ))}</span>
-          <a href="#intro">Scroll to explore <span aria-hidden="true">↓</span></a>
+          <a href="#intro">{content.hero.scrollLabel} <span aria-hidden="true">↓</span></a>
         </div>
       </div>
     </section>

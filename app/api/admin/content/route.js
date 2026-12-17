@@ -27,8 +27,12 @@ export async function GET(request) {
     if (!record) {
       return Response.json({ error: "Site content is not initialized. Run the database migration." }, { status: 503 });
     }
+    const content = validateSiteContent(record.content);
+    if (!content) {
+      return Response.json({ error: "Stored site content is invalid; correct it from the admin panel." }, { status: 503 });
+    }
     return Response.json(
-      { content: record.content, updatedAt: record.updatedAt.toISOString() },
+      { content, updatedAt: record.updatedAt.toISOString() },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

@@ -86,6 +86,13 @@ export default function AdminDashboard() {
     update(["work", "projects"], projects);
   }
 
+  function updateHeroRole(index, field, value) {
+    const roles = content.hero.roles.map((role, roleIndex) =>
+      roleIndex === index ? { ...role, [field]: value } : role,
+    );
+    update(["hero", "roles"], roles);
+  }
+
   async function saveContent(event) {
     event.preventDefault();
     setIsSaving(true);
@@ -203,14 +210,42 @@ export default function AdminDashboard() {
 
           <section className="admin-panel">
             <div className="admin-panel-heading"><div><p className="eyebrow muted">02 · First impression</p><h2>Hero & introduction</h2></div></div>
-            <div className="admin-fields-grid">
-              <Field label="Hero line one" value={content.hero.titleFirst} maxLength={40}
-                onChange={value => update(["hero", "titleFirst"], value)} />
-              <Field label="Hero line two" value={content.hero.titleSecond} maxLength={40}
-                onChange={value => update(["hero", "titleSecond"], value)} />
+            <div className="admin-panel-heading">
+              <p className="eyebrow muted">Rotating headline pairs</p>
+              <button
+                className="admin-button"
+                type="button"
+                disabled={content.hero.roles.length >= 10}
+                onClick={() => update(["hero", "roles"], [...content.hero.roles, { first: "", second: "" }])}
+              >
+                Add headline
+              </button>
             </div>
+            {content.hero.roles.map((role, index) => (
+              <article className="admin-project" key={`hero-role-${index}`}>
+                <div className="admin-panel-heading">
+                  <h3>Headline {String(index + 1).padStart(2, "0")}</h3>
+                  <button
+                    className="admin-text-button"
+                    type="button"
+                    disabled={content.hero.roles.length <= 1}
+                    onClick={() => update(["hero", "roles"], content.hero.roles.filter((_, roleIndex) => roleIndex !== index))}
+                  >
+                    Remove
+                  </button>
+                </div>
+                <div className="admin-fields-grid">
+                  <Field label="Line one" value={role.first} maxLength={40}
+                    onChange={value => updateHeroRole(index, "first", value)} />
+                  <Field label="Line two" value={role.second} maxLength={40}
+                    onChange={value => updateHeroRole(index, "second", value)} />
+                </div>
+              </article>
+            ))}
             <TextArea label="Hero subheading (new line creates a line break)" value={content.hero.tagline} maxLength={180} rows={2}
               onChange={value => update(["hero", "tagline"], value)} />
+            <Field label="Scroll link text" value={content.hero.scrollLabel} maxLength={80}
+              onChange={value => update(["hero", "scrollLabel"], value)} />
             <TextArea label="Introduction paragraph" value={content.intro.text} maxLength={1200}
               onChange={value => update(["intro", "text"], value)} />
             <Field label="Introduction section label" value={content.intro.label} maxLength={80}

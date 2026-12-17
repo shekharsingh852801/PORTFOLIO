@@ -35,3 +35,36 @@ test("site content validation accepts defaults and rejects unsafe project links"
   unsafe.work.projects[0].href = "javascript:alert(1)";
   assert.equal(validateSiteContent(unsafe), null);
 });
+
+test("site content validation keeps legacy hero content and normalizes editable headline roles", () => {
+  const legacy = structuredClone(DEFAULT_SITE_CONTENT);
+  delete legacy.hero.roles;
+  delete legacy.hero.scrollLabel;
+  legacy.hero.titleFirst = "Analytics";
+  legacy.hero.titleSecond = "Builder";
+
+  const normalizedLegacy = validateSiteContent(legacy);
+  assert.deepEqual(normalizedLegacy.hero.roles, [
+    { first: "Analytics", second: "Builder" },
+    ...DEFAULT_SITE_CONTENT.hero.roles.slice(1),
+  ]);
+  assert.equal(normalizedLegacy.hero.scrollLabel, DEFAULT_SITE_CONTENT.hero.scrollLabel);
+
+  const editable = structuredClone(DEFAULT_SITE_CONTENT);
+  editable.hero.roles[0] = { first: "Product", second: "Engineer" };
+  editable.hero.roles[1].first = "Research";
+  const normalizedEditable = validateSiteContent(editable);
+  assert.equal(normalizedEditable.hero.titleFirst, "Product");
+  assert.equal(normalizedEditable.hero.titleSecond, "Engineer");
+  assert.equal(normalizedEditable.hero.roles[1].first, "Research");
+});
+
+test("site content validation rejects invalid rotating hero roles", () => {
+  const missingLine = structuredClone(DEFAULT_SITE_CONTENT);
+  missingLine.hero.roles[0].first = " ";
+  assert.equal(validateSiteContent(missingLine), null);
+
+  const tooManyRoles = structuredClone(DEFAULT_SITE_CONTENT);
+  tooManyRoles.hero.roles = Array.from({ length: 11 }, () => ({ first: "One", second: "Two" }));
+  assert.equal(validateSiteContent(tooManyRoles), null);
+});
