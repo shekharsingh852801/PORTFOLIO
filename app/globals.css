@@ -872,6 +872,16 @@ body.is-work-active #theme-toggle { visibility: hidden; }
 .admin-panel-heading h3 { margin: 0; font: 400 12px/1.5 "DM Mono", monospace; text-transform: uppercase; }
 .admin-fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .admin-project { display: grid; gap: 18px; padding-top: 20px; border-top: 1px solid var(--line); }
+.admin-image-field { display: grid; gap: 12px; }
+.admin-image-field > p { margin: 0; }
+.admin-image-preview { display: flex; align-items: center; gap: 16px; }
+.admin-image-preview img {
+  width: min(220px, 55vw);
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
 .admin-text-button {
   padding: 4px 0;
   border: 0;

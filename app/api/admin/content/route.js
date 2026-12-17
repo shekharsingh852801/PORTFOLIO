@@ -4,6 +4,7 @@ import { DEFAULT_SITE_CONTENT, validateSiteContent } from "../../../../lib/conte
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+const MAX_CONTENT_REQUEST_BYTES = 4 * 1024 * 1024;
 
 function authFailure(auth) {
   if (auth.status === 503) console.error("Admin API is not configured:", auth.cause.message);
@@ -46,7 +47,7 @@ export async function PUT(request) {
   if (!auth.ok) return authFailure(auth);
 
   const contentLength = Number(request.headers.get("content-length"));
-  if (Number.isFinite(contentLength) && contentLength > 64 * 1024) {
+  if (Number.isFinite(contentLength) && contentLength > MAX_CONTENT_REQUEST_BYTES) {
     return Response.json({ error: "Request body is too large." }, { status: 413 });
   }
 

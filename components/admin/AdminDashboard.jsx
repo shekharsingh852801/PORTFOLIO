@@ -1,6 +1,47 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { MAX_PROJECT_IMAGE_DATA_URL_LENGTH } from "../../lib/content/site-content-schema.mjs";
+
+const MAX_PROJECT_IMAGE_FILE_SIZE = 12 * 1024 * 1024;
+const MAX_PROJECT_IMAGE_DIMENSION = 1280;
+
+async function encodeProjectImage(file) {
+  if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
+  if (file.size > MAX_PROJECT_IMAGE_FILE_SIZE) throw new Error("Choose an image smaller than 12 MB.");
+
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error("This image could not be opened. Try a PNG, JPEG, WebP, or GIF file.");
+  }
+
+  try {
+    if (bitmap.width * bitmap.height > 20_000_000) {
+      throw new Error("Choose an image with dimensions below 20 megapixels.");
+    }
+
+    const canvas = document.createElement("canvas");
+    let scale = Math.min(1, MAX_PROJECT_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height));
+    for (let resize = 0; resize < 6; resize++) {
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Image processing is unavailable in this browser.");
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+      for (let quality = 0.82; quality >= 0.5; quality -= 0.1) {
+        const dataUrl = canvas.toDataURL("image/webp", quality);
+        if (dataUrl.length <= MAX_PROJECT_IMAGE_DATA_URL_LENGTH) return dataUrl;
+      }
+      scale *= 0.8;
+    }
+    throw new Error("This image could not be compressed enough. Choose a smaller image.");
+  } finally {
+    bitmap.close();
+  }
+}
 
 function Field({ label, value, onChange, maxLength, type = "text", placeholder = "" }) {
   return (
@@ -84,6 +125,22 @@ export default function AdminDashboard() {
       projectIndex === index ? { ...project, [field]: value } : project,
     );
     update(["work", "projects"], projects);
+  }
+
+  async function uploadProjectImage(index, event) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    setError("");
+    try {
+      const image = await encodeProjectImage(file);
+      updateProject(index, "image", image);
+    } catch (uploadError) {
+      setError(uploadError.message || "Unable to process this project image.");
+    } finally {
+      input.value = "";
+    }
   }
 
   function updateHeroRole(index, field, value) {
@@ -259,7 +316,7 @@ export default function AdminDashboard() {
                 className="admin-button"
                 type="button"
                 disabled={content.work.projects.length >= 10}
-                onClick={() => update(["work", "projects"], [...content.work.projects, { title: "", meta: "", desc: "", href: "#contact" }])}
+                onClick={() => update(["work", "projects"], [...content.work.projects, { title: "", meta: "", desc: "", href: "#contact", image: "" }])}
               >
                 Add project
               </button>
@@ -290,6 +347,22 @@ export default function AdminDashboard() {
                     onChange={value => updateProject(index, "meta", value)} />
                   <Field label="Project link (URL or #section)" value={project.href} maxLength={2048}
                     onChange={value => updateProject(index, "href", value)} />
+                </div>
+                <div className="admin-image-field">
+                  <label className="admin-field">
+                    <span className="eyebrow muted">Project thumbnail (local image)</span>
+                    <input type="file" accept="image/png,image/jpeg,image/webp,image/gif"
+                      onChange={event => uploadProjectImage(index, event)} />
+                  </label>
+                  {project.image && (
+                    <div className="admin-image-preview">
+                      <img src={project.image} alt={`${project.title || "Project"} thumbnail preview`} />
+                      <button className="admin-text-button" type="button" onClick={() => updateProject(index, "image", "")}>
+                        Remove image
+                      </button>
+                    </div>
+                  )}
+                  <p className="eyebrow muted">Images are compressed to fit under 280 KB and stored with site content.</p>
                 </div>
                 <TextArea label="Description (wrap words in ** to highlight)" value={project.desc} maxLength={1200}
                   onChange={value => updateProject(index, "desc", value)} rows={3} />

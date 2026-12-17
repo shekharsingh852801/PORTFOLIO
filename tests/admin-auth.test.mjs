@@ -36,6 +36,28 @@ test("site content validation accepts defaults and rejects unsafe project links"
   assert.equal(validateSiteContent(unsafe), null);
 });
 
+test("site content validation accepts compressed project images and rejects unsafe or oversized values", () => {
+  const legacy = structuredClone(DEFAULT_SITE_CONTENT);
+  delete legacy.work.projects[0].image;
+  assert.equal(validateSiteContent(legacy).work.projects[0].image, "");
+
+  const withImage = structuredClone(DEFAULT_SITE_CONTENT);
+  withImage.work.projects[0].image = "data:image/webp;base64,AAAA";
+  assert.equal(validateSiteContent(withImage).work.projects[0].image, withImage.work.projects[0].image);
+
+  const unsafeImage = structuredClone(DEFAULT_SITE_CONTENT);
+  unsafeImage.work.projects[0].image = "data:image/svg+xml;base64,PHN2Zz4=";
+  assert.equal(validateSiteContent(unsafeImage), null);
+
+  const unsafePath = structuredClone(DEFAULT_SITE_CONTENT);
+  unsafePath.work.projects[0].image = "/\\external.example/image.webp";
+  assert.equal(validateSiteContent(unsafePath), null);
+
+  const oversizedImage = structuredClone(DEFAULT_SITE_CONTENT);
+  oversizedImage.work.projects[0].image = `data:image/webp;base64,${"A".repeat(280 * 1024)}`;
+  assert.equal(validateSiteContent(oversizedImage), null);
+});
+
 test("site content validation keeps legacy hero content and normalizes editable headline roles", () => {
   const legacy = structuredClone(DEFAULT_SITE_CONTENT);
   delete legacy.hero.roles;
