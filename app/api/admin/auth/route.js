@@ -50,7 +50,7 @@ export async function POST(request) {
     return Response.json({ error: "Admin login is not configured on the server." }, { status: 503 });
   }
 
-  if (process.env.NODE_ENV !== "production" && !process.env.DATABASE_URL) {
+  if (process.env.NODE_ENV !== "production" && !process.env.MONGODB_URI) {
     const passwordMatches = await verifyAdminPassword(payload.password, configuration.passwordHash);
     const emailMatches = payload.email.trim().toLowerCase() === configuration.email;
     if (!passwordMatches || !emailMatches) {
@@ -72,23 +72,36 @@ export async function POST(request) {
   }
 
   try {
-    const sql = getDatabase();
+    const db = await getDatabase();
     const addressHash = hashRequestAddress(request, configuration.sessionSecret);
-    await sql`DELETE FROM admin_login_rate_limits WHERE window_started_at < NOW() - INTERVAL '1 day'`;
-    const [rateLimit] = await sql`
-      INSERT INTO admin_login_rate_limits (address_hash, attempts, window_started_at)
-      VALUES (${addressHash}, 1, NOW())
-      ON CONFLICT (address_hash) DO UPDATE SET
-        attempts = CASE
-          WHEN admin_login_rate_limits.window_started_at <= NOW() - (${LOGIN_WINDOW_MINUTES} * INTERVAL '1 minute') THEN 1
-          ELSE admin_login_rate_limits.attempts + 1
-        END,
-        window_started_at = CASE
-          WHEN admin_login_rate_limits.window_started_at <= NOW() - (${LOGIN_WINDOW_MINUTES} * INTERVAL '1 minute') THEN NOW()
-          ELSE admin_login_rate_limits.window_started_at
-        END
-      RETURNING attempts, window_started_at
-    `;
+    const now = new Date();
+    const cutoff = new Date(now.getTime() - LOGIN_WINDOW_MINUTES * 60 * 1000);
+    const expiredBefore = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const rateLimit = await db.collection("admin_login_rate_limits").findOneAndUpdate(
+      { _id: addressHash },
+      [{
+        $set: {
+          attempts: {
+            $cond: [
+              { $lte: [{ $ifNull: ["$windowStartedAt", new Date(0)] }, cutoff] },
+              1,
+              { $add: [{ $ifNull: ["$attempts", 0] }, 1] },
+            ],
+          },
+          windowStartedAt: {
+            $cond: [
+              { $lte: [{ $ifNull: ["$windowStartedAt", new Date(0)] }, cutoff] },
+              now,
+              "$windowStartedAt",
+            ],
+          },
+        },
+      }],
+      { upsert: true, returnDocument: "after" },
+    );
+    await db.collection("admin_login_rate_limits").deleteMany({
+      windowStartedAt: { $lt: expiredBefore },
+    });
 
     if (rateLimit.attempts > LOGIN_ATTEMPT_LIMIT) {
       return Response.json(

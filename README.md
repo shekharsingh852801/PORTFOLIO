@@ -1,7 +1,7 @@
 # Shekhar Singh Portfolio
 
 The portfolio uses the Next.js App Router. The contact form is handled by a
-server-side API route, stores submissions in Neon Postgres, and can send email
+server-side API route, stores submissions in MongoDB, and can send email
 notifications through Resend.
 
 ## Development
@@ -13,15 +13,21 @@ npm run dev
 
 ## Backend setup
 
-Copy `.env.example` to `.env.local` and set `DATABASE_URL`. To enable email
-notifications, also set `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and
+Copy `.env.example` to `.env.local` and set `MONGODB_URI` to your MongoDB
+connection string. The database name defaults to `portfolio`; optionally set
+`MONGODB_DB_NAME` to use another database. To enable email notifications, also
+set `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and
 `CONTACT_TO_EMAIL`. The sender address must be verified with Resend.
 
-Apply the idempotent database schema:
+Create the required indexes and initialize the default CMS content:
 
 ```sh
 npm run db:migrate
 ```
+
+The migration prepares MongoDB for a fresh deployment; it does not copy existing
+records from a previous Postgres database. URL-encode special characters in the
+MongoDB username or password before placing them in `MONGODB_URI`.
 
 ## Admin CMS
 
@@ -35,7 +41,7 @@ values.
 The dashboard edits homepage text, project details/links, skills, contact and
 social links, footer copy, and search metadata. It also provides a protected
 inbox to review, mark read/unread, and delete contact messages. Changes are
-stored in Postgres and reflected by the public site on the next request.
+stored in MongoDB and reflected by the public site on the next request.
 
 Run the app with `npm run dev`. For production, deploy as a Next.js Node.js
 application (not a static export) with the same environment variables. Contact
@@ -64,6 +70,5 @@ on desktop and mobile.
 - `lib/db/` — database client
 - `lib/content/` — CMS schema, validation, and content access
 - `lib/portfolio/` — browser-only portfolio effects
-- `db/` — database schema
 - `scripts/` — migrations and credential helpers
 - `tests/` — backend validation and authentication tests
