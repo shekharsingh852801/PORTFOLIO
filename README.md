@@ -39,11 +39,12 @@ Generate the session secret with `openssl rand -hex 32`. Do not commit these
 values.
 
 The dashboard edits rotating hero headline pairs, introduction text, project
-details/links and local thumbnail images, skills, contact and social links,
-footer copy, and search metadata. Project images are compressed and stored
-with the site content in MongoDB. The dashboard also provides a protected inbox
-to review, mark read/unread, and delete contact messages. Changes are stored in
-MongoDB and reflected by the public site on the next request.
+details/links and local thumbnail images, the About profile photo, skills,
+contact and social links, footer copy, and search metadata. Images are
+compressed and stored with the site content in MongoDB. The dashboard also
+provides a protected inbox to review, mark read/unread, and delete contact
+messages. Changes are stored in MongoDB and reflected by the public site on the
+next request.
 
 Run the app with `npm run dev`. For production, deploy as a Next.js Node.js
 application (not a static export) with the same environment variables. Contact

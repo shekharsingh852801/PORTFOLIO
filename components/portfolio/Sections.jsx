@@ -68,8 +68,11 @@ export function AboutSection({ content }) {
         <h2>About</h2>
       </div>
       <div className="about-head reveal" id="about-head">
-        <div className="portrait-wrap" id="portrait-wrap">
+        <div className={`portrait-wrap${content.about.photo ? " has-photo" : ""}`} id="portrait-wrap">
           <canvas id="portrait" width="480" height="600" aria-hidden="true" />
+          {content.about.photo && (
+            <img className="portrait-photo" src={content.about.photo} alt={`${content.brandName} profile portrait`} />
+          )}
           <span className="portrait-tag eyebrow">{content.about.portraitTag}</span>
         </div>
         <h2 className="about-title display" id="about-heading">

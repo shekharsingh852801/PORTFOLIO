@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MAX_PROJECT_IMAGE_DATA_URL_LENGTH } from "../../lib/content/site-content-schema.mjs";
+import { MAX_CONTENT_IMAGE_DATA_URL_LENGTH } from "../../lib/content/site-content-schema.mjs";
 
-const MAX_PROJECT_IMAGE_FILE_SIZE = 12 * 1024 * 1024;
-const MAX_PROJECT_IMAGE_DIMENSION = 1280;
+const MAX_CONTENT_IMAGE_FILE_SIZE = 12 * 1024 * 1024;
+const MAX_CONTENT_IMAGE_DIMENSION = 1280;
 
-async function encodeProjectImage(file) {
+async function encodeContentImage(file) {
   if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
-  if (file.size > MAX_PROJECT_IMAGE_FILE_SIZE) throw new Error("Choose an image smaller than 12 MB.");
+  if (file.size > MAX_CONTENT_IMAGE_FILE_SIZE) throw new Error("Choose an image smaller than 12 MB.");
 
   let bitmap;
   try {
@@ -23,7 +23,7 @@ async function encodeProjectImage(file) {
     }
 
     const canvas = document.createElement("canvas");
-    let scale = Math.min(1, MAX_PROJECT_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height));
+    let scale = Math.min(1, MAX_CONTENT_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height));
     for (let resize = 0; resize < 6; resize++) {
       canvas.width = Math.max(1, Math.round(bitmap.width * scale));
       canvas.height = Math.max(1, Math.round(bitmap.height * scale));
@@ -33,7 +33,7 @@ async function encodeProjectImage(file) {
 
       for (let quality = 0.82; quality >= 0.5; quality -= 0.1) {
         const dataUrl = canvas.toDataURL("image/webp", quality);
-        if (dataUrl.length <= MAX_PROJECT_IMAGE_DATA_URL_LENGTH) return dataUrl;
+        if (dataUrl.length <= MAX_CONTENT_IMAGE_DATA_URL_LENGTH) return dataUrl;
       }
       scale *= 0.8;
     }
@@ -127,15 +127,15 @@ export default function AdminDashboard() {
     update(["work", "projects"], projects);
   }
 
-  async function uploadProjectImage(index, event) {
+  async function uploadContentImage(event, onUpload) {
     const input = event.currentTarget;
     const file = input.files?.[0];
     if (!file) return;
 
     setError("");
     try {
-      const image = await encodeProjectImage(file);
-      updateProject(index, "image", image);
+      const image = await encodeContentImage(file);
+      onUpload(image);
     } catch (uploadError) {
       setError(uploadError.message || "Unable to process this project image.");
     } finally {
@@ -352,7 +352,7 @@ export default function AdminDashboard() {
                   <label className="admin-field">
                     <span className="eyebrow muted">Project thumbnail (local image)</span>
                     <input type="file" accept="image/png,image/jpeg,image/webp,image/gif"
-                      onChange={event => uploadProjectImage(index, event)} />
+                      onChange={event => uploadContentImage(event, image => updateProject(index, "image", image))} />
                   </label>
                   {project.image && (
                     <div className="admin-image-preview">
@@ -381,6 +381,22 @@ export default function AdminDashboard() {
                 onChange={value => update(["about", "portraitTag"], value)} />
               <Field label="About section caption" value={content.about.portraitCaption} maxLength={140}
                 onChange={value => update(["about", "portraitCaption"], value)} />
+            </div>
+            <div className="admin-image-field">
+              <label className="admin-field">
+                <span className="eyebrow muted">Profile photo (local image)</span>
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={event => uploadContentImage(event, image => update(["about", "photo"], image))} />
+              </label>
+              {content.about.photo && (
+                <div className="admin-image-preview">
+                  <img src={content.about.photo} alt={`${content.brandName} profile photo preview`} />
+                  <button className="admin-text-button" type="button" onClick={() => update(["about", "photo"], "")}>
+                    Remove photo
+                  </button>
+                </div>
+              )}
+              <p className="eyebrow muted">Photo is compressed to fit under 280 KB and stored with site content.</p>
             </div>
             <TextArea label="About paragraph one" value={content.about.paragraphs[0]} maxLength={1200}
               onChange={value => update(["about", "paragraphs"], [value, content.about.paragraphs[1]])} />

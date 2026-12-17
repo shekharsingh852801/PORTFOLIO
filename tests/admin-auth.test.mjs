@@ -58,6 +58,16 @@ test("site content validation accepts compressed project images and rejects unsa
   assert.equal(validateSiteContent(oversizedImage), null);
 });
 
+test("site content validation normalizes legacy and uploaded profile photos", () => {
+  const legacy = structuredClone(DEFAULT_SITE_CONTENT);
+  delete legacy.about.photo;
+  assert.equal(validateSiteContent(legacy).about.photo, "");
+
+  const withPhoto = structuredClone(DEFAULT_SITE_CONTENT);
+  withPhoto.about.photo = "data:image/webp;base64,AAAA";
+  assert.equal(validateSiteContent(withPhoto).about.photo, withPhoto.about.photo);
+});
+
 test("site content validation keeps legacy hero content and normalizes editable headline roles", () => {
   const legacy = structuredClone(DEFAULT_SITE_CONTENT);
   delete legacy.hero.roles;
