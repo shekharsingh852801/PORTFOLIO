@@ -4,14 +4,15 @@ import { useEffect } from "react";
 import styles from "./AchievementsSection.module.css";
 import { achievementsData } from "../../lib/portfolio/achievements-data.mjs";
 
-function AnimatedWords({ text, className, startIndex = 0 }) {
+const ACHIEVEMENT_ANIMATION_SPEED = 0.7;
+
+function AnimatedWords({ text, className }) {
   return (
     <span className={className} aria-hidden="true">
       {text.trim().split(/\s+/).map((word, index) => (
         <span
           className={styles.revealWord}
           key={`${word}-${index}`}
-          style={{ "--word-index": startIndex + index }}
         >
           {word}
         </span>
@@ -30,12 +31,11 @@ function Timeline({ items, label }) {
       </div>
       <div className={styles.timeline} data-ach-timeline>
         <span className={styles.timelineTrack} aria-hidden="true" />
-        {items.map((item, index) => (
+        {items.map(item => (
           <article
             className={styles.timelineItem}
             data-ach-reveal
             key={`${item.year}-${item.title}`}
-            style={{ "--ach-index": index }}
           >
             <time className={`${styles.timelineYear} eyebrow muted`}>{item.year}</time>
             <div>
@@ -58,12 +58,11 @@ function Certifications({ items, label }) {
         <span>{String(items.length).padStart(2, "0")}</span>
       </div>
       <div className={styles.cardGrid}>
-        {items.map((item, index) => (
+        {items.map(item => (
           <article
             className={styles.card}
             data-ach-reveal
             key={`${item.title}-${item.issuer}`}
-            style={{ "--ach-index": index }}
           >
             <div className={`${styles.cardMeta} eyebrow muted`}>
               <span>{item.issuer}</span><span>{item.year}</span>
@@ -110,12 +109,11 @@ function Awards({ items, label }) {
           </article>
           {items.length > 1 && (
             <div className={styles.awardGrid}>
-              {items.slice(1).map((item, index) => (
+              {items.slice(1).map(item => (
                 <article
                   className={styles.awardCard}
                   data-ach-reveal
                   key={`${item.event}-${item.year}-${item.title}`}
-                  style={{ "--ach-index": index }}
                 >
                   <div className={`${styles.cardMeta} eyebrow muted`}>
                     <span>{item.category || "Recognition"}</span><span>{item.year}</span>
@@ -159,12 +157,11 @@ function AcademicCommunity({ academics, leadership, label }) {
         <span>{String(items.length).padStart(2, "0")}</span>
       </div>
       <div className={styles.compactList}>
-        {items.map((item, index) => (
+        {items.map(item => (
           <article
             className={styles.compactItem}
             data-ach-reveal
             key={`${item.category}-${item.title}`}
-            style={{ "--ach-index": index }}
           >
             <span className={`${styles.compactCategory} eyebrow muted`}>{item.category}</span>
             <div>
@@ -188,64 +185,82 @@ export default function AchievementsSection({ content }) {
   useEffect(() => {
     const root = document.documentElement;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const hasIntersectionObserver = "IntersectionObserver" in window;
-    let motion = root.dataset.motion !== "off" && !reducedMotion.matches && hasIntersectionObserver;
-    let timelineFrame = 0;
+    let motion = root.dataset.motion !== "off" && !reducedMotion.matches;
+    let frame = 0;
     const section = document.querySelector("#achievements");
     if (!section) return undefined;
     const revealNodes = [...section.querySelectorAll("[data-ach-reveal]")];
     const timeline = section.querySelector("[data-ach-timeline]");
-    const reveals = hasIntersectionObserver ? new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        entry.target.classList.toggle(styles.visible, entry.isIntersecting);
-      });
-    }, { threshold: 0.12 }) : null;
 
-    const updateTimeline = () => {
-      if (!timeline || !motion) return;
-      const bounds = timeline.getBoundingClientRect();
-      const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.75 - bounds.top) / bounds.height));
-      timeline.style.setProperty("--ach-timeline-progress", String(progress));
-      timelineFrame = 0;
+    const clamp = value => Math.max(0, Math.min(1, value));
+    const viewportTop = element => {
+      let documentTop = 0;
+      for (let current = element; current; current = current.offsetParent) {
+        documentTop += current.offsetTop;
+      }
+      return documentTop - window.scrollY;
     };
-    const scheduleTimelineUpdate = () => {
-      if (!timelineFrame) timelineFrame = requestAnimationFrame(updateTimeline);
+    const smoothstep = value => {
+      const progress = clamp(value);
+      return progress * progress * (3 - 2 * progress);
     };
-    const observeItems = () => {
-      revealNodes.forEach(node => {
-        reveals?.observe(node);
-      });
-      scheduleTimelineUpdate();
+    const scrubProgress = value => clamp(0.5 + (value - 0.5) * ACHIEVEMENT_ANIMATION_SPEED);
+
+    const updateScrollProgress = () => {
+      const viewportHeight = window.innerHeight;
+      if (motion) {
+        revealNodes.forEach(node => {
+          const top = viewportTop(node);
+          const progress = smoothstep(scrubProgress((viewportHeight * 0.88 - top) / (viewportHeight * 0.6)));
+          node.style.opacity = String(progress);
+          node.style.transform = `translateY(${(1 - progress) * 20}px)`;
+
+          const words = node.querySelectorAll(`.${styles.revealWord}`);
+          words.forEach((word, index) => {
+            const wordProgress = smoothstep(progress * words.length - index);
+            word.style.transform = `translateY(${(1 - wordProgress) * 115}%)`;
+          });
+        });
+
+        if (timeline) {
+          const bounds = timeline.getBoundingClientRect();
+          const progress = scrubProgress((viewportHeight * 0.75 - bounds.top) / bounds.height);
+          timeline.style.setProperty("--ach-timeline-progress", String(progress));
+        }
+      } else {
+        revealNodes.forEach(node => {
+          node.style.opacity = "1";
+          node.style.transform = "none";
+          node.querySelectorAll(`.${styles.revealWord}`).forEach(word => {
+            word.style.transform = "none";
+          });
+        });
+        if (timeline) timeline.style.setProperty("--ach-timeline-progress", "1");
+      }
+
+      frame = 0;
     };
-    const showFinalState = () => {
-      reveals?.disconnect();
-      revealNodes.forEach(node => node.classList.add(styles.visible));
-      if (timeline) timeline.style.setProperty("--ach-timeline-progress", "1");
-      if (timelineFrame) cancelAnimationFrame(timelineFrame);
-      timelineFrame = 0;
+    const scheduleUpdate = () => {
+      if (!frame) frame = requestAnimationFrame(updateScrollProgress);
     };
     const syncMotion = () => {
-      motion = root.dataset.motion !== "off" && !reducedMotion.matches && hasIntersectionObserver;
-      if (motion) observeItems();
-      else showFinalState();
+      motion = root.dataset.motion !== "off" && !reducedMotion.matches;
+      scheduleUpdate();
     };
-    const onReducedMotionChange = () => syncMotion();
     const motionObserver = new MutationObserver(syncMotion);
 
-    if (motion) observeItems();
-    else showFinalState();
     motionObserver.observe(root, { attributes: true, attributeFilter: ["data-motion"] });
-    window.addEventListener("scroll", scheduleTimelineUpdate, { passive: true });
-    window.addEventListener("resize", scheduleTimelineUpdate);
-    reducedMotion.addEventListener("change", onReducedMotionChange);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    reducedMotion.addEventListener("change", syncMotion);
+    scheduleUpdate();
 
     return () => {
       motionObserver.disconnect();
-      window.removeEventListener("scroll", scheduleTimelineUpdate);
-      window.removeEventListener("resize", scheduleTimelineUpdate);
-      reducedMotion.removeEventListener("change", onReducedMotionChange);
-      reveals?.disconnect();
-      if (timelineFrame) cancelAnimationFrame(timelineFrame);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      reducedMotion.removeEventListener("change", syncMotion);
+      if (frame) cancelAnimationFrame(frame);
     };
   }, []);
 
@@ -266,7 +281,7 @@ export default function AchievementsSection({ content }) {
               <AnimatedWords text={copy.heroTitleFirst} className={styles.heroTitleWords} />
             </span>
             <span className={styles.heroTitleLine}>
-              <AnimatedWords text={copy.heroTitleSecond} className={styles.heroTitleWords} startIndex={2} />
+              <AnimatedWords text={copy.heroTitleSecond} className={styles.heroTitleWords} />
               <i className={styles.period} aria-hidden="true">.</i>
             </span>
           </h2>

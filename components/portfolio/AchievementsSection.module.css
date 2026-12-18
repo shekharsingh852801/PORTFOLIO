@@ -92,8 +92,6 @@
   display: inline-block;
   margin-right: .24em;
   transform: translateY(115%);
-  transition: transform .72s var(--ease-out);
-  transition-delay: calc(var(--word-index, 0) * 28ms);
 }
 
 .period {
@@ -106,10 +104,6 @@
   margin: 0;
   color: var(--muted);
   font: 300 clamp(16px, 1.5vw, 20px)/1.55 "Inter Tight", Inter, sans-serif;
-}
-
-.heroDescription .revealWord {
-  transition-duration: .6s;
 }
 
 .highlightsLabel {
@@ -399,18 +393,6 @@
 .page [data-ach-reveal] {
   opacity: 0;
   transform: translateY(20px);
-  transition: opacity .7s var(--ease-out), transform .7s var(--ease-out);
-  transition-delay: calc(var(--ach-index, 0) * 90ms);
-}
-
-.page [data-ach-reveal].visible {
-  opacity: 1;
-  transform: none;
-}
-
-.page .heroTitle.visible .revealWord,
-.page .heroDescription.visible .revealWord {
-  transform: translateY(0);
 }
 
 :global([data-motion="off"]) .page [data-ach-reveal] {
