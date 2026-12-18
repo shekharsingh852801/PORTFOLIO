@@ -36,6 +36,70 @@ test("site content validation accepts defaults and rejects unsafe project links"
   assert.equal(validateSiteContent(unsafe), null);
 });
 
+test("achievements content defaults legacy records and validates all editable collections", () => {
+  const legacy = structuredClone(DEFAULT_SITE_CONTENT);
+  delete legacy.achievements;
+  assert.deepEqual(validateSiteContent(legacy).achievements, DEFAULT_SITE_CONTENT.achievements);
+
+  const editable = structuredClone(DEFAULT_SITE_CONTENT);
+  editable.achievements.awards.push({
+    category: "Hackathon",
+    event: "Build Weekend",
+    recognition: "First place",
+    year: "2026",
+    title: "Open Data Explorer",
+    detail: "Built a tool to make public datasets easier to explore.",
+    href: "https://example.com/project",
+  });
+  editable.achievements.certifications.push({
+    title: "Data analysis",
+    issuer: "Example Academy",
+    year: "2026",
+    href: "",
+  });
+  editable.achievements.timeline.push({ year: "2026", title: "First milestone", detail: "A useful detail." });
+  editable.achievements.academics.push({
+    title: "Dean's list",
+    organization: "Example University",
+    year: "2026",
+    detail: "Academic milestone.",
+  });
+  editable.achievements.leadership.push({
+    title: "Club coordinator",
+    organization: "Developer Club",
+    year: "2026",
+    detail: "Community contribution.",
+  });
+
+  assert.deepEqual(validateSiteContent(editable).achievements, editable.achievements);
+});
+
+test("achievements validation rejects unsafe links, missing copy, and oversized lists", () => {
+  const unsafeLink = structuredClone(DEFAULT_SITE_CONTENT);
+  unsafeLink.achievements.awards.push({
+    category: "Award",
+    event: "Event",
+    recognition: "Winner",
+    year: "2026",
+    title: "Achievement",
+    detail: "Description",
+    href: "javascript:alert(1)",
+  });
+  assert.equal(validateSiteContent(unsafeLink), null);
+
+  const missingCopy = structuredClone(DEFAULT_SITE_CONTENT);
+  delete missingCopy.achievements.copy.heroDescription;
+  assert.equal(validateSiteContent(missingCopy), null);
+
+  const tooManyItems = structuredClone(DEFAULT_SITE_CONTENT);
+  tooManyItems.achievements.timeline = Array.from({ length: 31 }, () => ({
+    year: "2026",
+    title: "Milestone",
+    detail: "Description",
+  }));
+  assert.equal(validateSiteContent(tooManyItems), null);
+});
+
 test("site content validation accepts compressed project images and rejects unsafe or oversized values", () => {
   const legacy = structuredClone(DEFAULT_SITE_CONTENT);
   delete legacy.work.projects[0].image;

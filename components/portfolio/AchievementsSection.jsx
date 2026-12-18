@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import styles from "./AchievementsSection.module.css";
-import { achievementsData } from "../../lib/portfolio/achievements-data.mjs";
 
 const ACHIEVEMENT_ANIMATION_SPEED = 0.7;
 
@@ -49,7 +48,7 @@ function Timeline({ items, label }) {
   );
 }
 
-function Certifications({ items, label }) {
+function Certifications({ items, label, linkLabel }) {
   return (
     <section className={styles.section} aria-labelledby="certifications-heading">
       <div className={`${styles.sectionLabel} eyebrow muted`} data-ach-reveal>
@@ -70,7 +69,7 @@ function Certifications({ items, label }) {
             <h3 className="display">{item.title}</h3>
             {item.href && (
               <a className={styles.cardLink} href={item.href} target="_blank" rel="noreferrer">
-                View credential ↗
+                {linkLabel} ↗
               </a>
             )}
           </article>
@@ -80,7 +79,7 @@ function Certifications({ items, label }) {
   );
 }
 
-function Awards({ items, label }) {
+function Awards({ items, label, copy }) {
   return (
     <section className={`${styles.section} ${styles.awardsSection}`} id="achievement-awards" aria-labelledby="awards-heading">
       <div className={`${styles.sectionLabel} eyebrow muted`} data-ach-reveal>
@@ -92,7 +91,7 @@ function Awards({ items, label }) {
         <div className={styles.awardCollection}>
           <article className={styles.featuredAward} data-ach-reveal>
             <div className={`${styles.cardMeta} eyebrow muted`}>
-              <span>{items[0].category || "Recognition"}</span><span>{items[0].year}</span>
+              <span>{items[0].category || copy.recognitionFallback}</span><span>{items[0].year}</span>
             </div>
             <div className={styles.featuredAwardBody}>
               <p className={`${styles.awardRecognition} eyebrow`}>{items[0].recognition}</p>
@@ -102,7 +101,7 @@ function Awards({ items, label }) {
             </div>
             {items[0].href && (
               <a className={styles.cardLink} href={items[0].href} target="_blank" rel="noreferrer">
-                Explore the story ↗
+                {copy.featuredAwardLinkLabel} ↗
               </a>
             )}
             <span className={styles.featuredIndex} aria-hidden="true">01</span>
@@ -116,7 +115,7 @@ function Awards({ items, label }) {
                   key={`${item.event}-${item.year}-${item.title}`}
                 >
                   <div className={`${styles.cardMeta} eyebrow muted`}>
-                    <span>{item.category || "Recognition"}</span><span>{item.year}</span>
+                    <span>{item.category || copy.recognitionFallback}</span><span>{item.year}</span>
                   </div>
                   <div>
                     <p className={`${styles.awardRecognition} eyebrow`}>{item.recognition}</p>
@@ -126,7 +125,7 @@ function Awards({ items, label }) {
                   </div>
                   {item.href && (
                     <a className={styles.cardLink} href={item.href} target="_blank" rel="noreferrer">
-                      Explore ↗
+                      {copy.awardLinkLabel} ↗
                     </a>
                   )}
                 </article>
@@ -136,17 +135,17 @@ function Awards({ items, label }) {
         </div>
       ) : (
         <p className={styles.emptyState} data-ach-reveal>
-          Hackathons, competitions, and startup stories will find their place here.
+          {copy.emptyAwardsMessage}
         </p>
       )}
     </section>
   );
 }
 
-function AcademicCommunity({ academics, leadership, label }) {
+function AcademicCommunity({ academics, leadership, label, copy }) {
   const items = [
-    ...academics.map(item => ({ ...item, category: "Academic" })),
-    ...leadership.map(item => ({ ...item, category: "Leadership & community" })),
+    ...academics.map(item => ({ ...item, category: copy.academicCategoryLabel })),
+    ...leadership.map(item => ({ ...item, category: copy.leadershipCategoryLabel })),
   ];
 
   return (
@@ -177,10 +176,10 @@ function AcademicCommunity({ academics, leadership, label }) {
 }
 
 export default function AchievementsSection({ content }) {
-  const { copy } = achievementsData;
-  const hasTimeline = achievementsData.timeline.length > 0;
-  const hasCertifications = achievementsData.certifications.length > 0;
-  const hasAcademicCommunity = achievementsData.academics.length + achievementsData.leadership.length > 0;
+  const { copy, heroCategories, timeline, certifications, awards, academics, leadership } = content.achievements;
+  const hasTimeline = timeline.length > 0;
+  const hasCertifications = certifications.length > 0;
+  const hasAcademicCommunity = academics.length + leadership.length > 0;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -295,7 +294,7 @@ export default function AchievementsSection({ content }) {
             <span>{copy.heroFootnote}</span>
           </div>
           <div className={styles.heroCategories}>
-            <span>Hackathons</span><span>Competitions</span><span>Startup ventures</span>
+            {heroCategories.map((category, index) => <span key={`achievement-category-${index}`}>{category}</span>)}
           </div>
           <a className={`${styles.heroExplore} eyebrow muted`} href="#achievement-awards">
             {copy.heroExplore} <span aria-hidden="true">↓</span>
@@ -303,14 +302,17 @@ export default function AchievementsSection({ content }) {
         </div>
       </div>
 
-      <Awards items={achievementsData.awards} label={copy.awardsLabel} />
-      {hasTimeline && <Timeline items={achievementsData.timeline} label={copy.timelineLabel} />}
-      {hasCertifications && <Certifications items={achievementsData.certifications} label={copy.certificationsLabel} />}
+      <Awards items={awards} label={copy.awardsLabel} copy={copy} />
+      {hasTimeline && <Timeline items={timeline} label={copy.timelineLabel} />}
+      {hasCertifications && (
+        <Certifications items={certifications} label={copy.certificationsLabel} linkLabel={copy.credentialLinkLabel} />
+      )}
       {hasAcademicCommunity && (
         <AcademicCommunity
-          academics={achievementsData.academics}
-          leadership={achievementsData.leadership}
+          academics={academics}
+          leadership={leadership}
           label={copy.academicsLabel}
+          copy={copy}
         />
       )}
     </section>

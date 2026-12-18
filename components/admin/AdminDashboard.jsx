@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MAX_CONTENT_IMAGE_DATA_URL_LENGTH } from "../../lib/content/site-content-schema.mjs";
+import {
+  MAX_ACHIEVEMENT_CATEGORIES,
+  MAX_ACHIEVEMENT_ITEMS,
+  MAX_CONTENT_IMAGE_DATA_URL_LENGTH,
+} from "../../lib/content/site-content-schema.mjs";
 
 const MAX_CONTENT_IMAGE_FILE_SIZE = 12 * 1024 * 1024;
 const MAX_CONTENT_IMAGE_DIMENSION = 1280;
@@ -58,12 +62,136 @@ function Field({ label, value, onChange, maxLength, type = "text", placeholder =
   );
 }
 
-function TextArea({ label, value, onChange, maxLength, rows = 4 }) {
+function TextArea({ label, value, onChange, maxLength, rows = 4, placeholder = "" }) {
   return (
     <label className="admin-field">
       <span className="eyebrow muted">{label}</span>
-      <textarea value={value} onChange={event => onChange(event.target.value)} maxLength={maxLength} rows={rows} />
+      <textarea
+        value={value}
+        onChange={event => onChange(event.target.value)}
+        maxLength={maxLength}
+        rows={rows}
+        placeholder={placeholder}
+      />
     </label>
+  );
+}
+
+function AchievementListEditor({
+  heading,
+  addLabel,
+  summaryField,
+  items,
+  fields,
+  onAdd,
+  onChange,
+  onMove,
+  onRemove,
+}) {
+  const [expandedIndex, setExpandedIndex] = useState(items.length ? 0 : null);
+
+  function addItem() {
+    setExpandedIndex(items.length);
+    onAdd();
+  }
+
+  function removeItem(index) {
+    setExpandedIndex(current => current === index ? null : current > index ? current - 1 : current);
+    onRemove(index);
+  }
+
+  function moveItem(index, direction) {
+    const destination = index + direction;
+    setExpandedIndex(current => current === index
+      ? destination
+      : current === destination
+        ? index
+        : current);
+    onMove(index, direction);
+  }
+
+  return (
+    <section className="admin-panel admin-achievement-group">
+      <div className="admin-panel-heading">
+        <div>
+          <p className="eyebrow muted">{String(items.length).padStart(2, "0")} {items.length === 1 ? "entry" : "entries"}</p>
+          <h2>{heading}</h2>
+        </div>
+        <button className="admin-button" type="button" disabled={items.length >= MAX_ACHIEVEMENT_ITEMS} onClick={addItem}>
+          + {addLabel}
+        </button>
+      </div>
+      {items.length === 0 && (
+        <p className="admin-empty admin-achievement-empty">
+          Nothing here yet. Add an entry when you have something to share.
+        </p>
+      )}
+      {items.map((item, index) => (
+        <article className="admin-achievement-item" key={`${heading}-${index}`}>
+          <details
+            open={expandedIndex === index}
+            onToggle={event => {
+              if (event.currentTarget.open) setExpandedIndex(index);
+              else setExpandedIndex(current => current === index ? null : current);
+            }}
+          >
+            <summary>
+              <span className="admin-achievement-item-title">
+                {item[summaryField] || `New ${addLabel.toLowerCase()}`}
+              </span>
+              <span className="admin-achievement-item-meta">
+                {item.year || "Add a year"} · {expandedIndex === index ? "Hide details" : "Edit"}
+              </span>
+            </summary>
+            <div className="admin-achievement-item-body">
+              <div className="admin-fields-grid">
+                {fields.map(field => field.rows
+                  ? <TextArea
+                      key={field.name}
+                      label={field.label}
+                      value={item[field.name]}
+                      maxLength={field.maxLength}
+                      rows={field.rows}
+                      placeholder={field.placeholder}
+                      onChange={value => onChange(index, field.name, value)}
+                    />
+                  : <Field
+                      key={field.name}
+                      label={field.label}
+                      value={item[field.name]}
+                      maxLength={field.maxLength}
+                      placeholder={field.placeholder}
+                      onChange={value => onChange(index, field.name, value)}
+                    />)}
+              </div>
+              <div className="admin-item-actions">
+                <button
+                  className="admin-text-button"
+                  type="button"
+                  disabled={index === 0}
+                  aria-label={`Move ${heading} ${index + 1} up`}
+                  onClick={() => moveItem(index, -1)}
+                >
+                  Move up
+                </button>
+                <button
+                  className="admin-text-button"
+                  type="button"
+                  disabled={index === items.length - 1}
+                  aria-label={`Move ${heading} ${index + 1} down`}
+                  onClick={() => moveItem(index, 1)}
+                >
+                  Move down
+                </button>
+                <button className="admin-text-button danger" type="button" onClick={() => removeItem(index)}>
+                  Remove entry
+                </button>
+              </div>
+            </div>
+          </details>
+        </article>
+      ))}
+    </section>
   );
 }
 
@@ -148,6 +276,32 @@ export default function AdminDashboard() {
       roleIndex === index ? { ...role, [field]: value } : role,
     );
     update(["hero", "roles"], roles);
+  }
+
+  function updateAchievementItem(collection, index, field, value) {
+    const items = content.achievements[collection].map((item, itemIndex) =>
+      itemIndex === index ? { ...item, [field]: value } : item,
+    );
+    update(["achievements", collection], items);
+  }
+
+  function addAchievementItem(collection, item) {
+    update(["achievements", collection], [...content.achievements[collection], item]);
+  }
+
+  function removeAchievementItem(collection, index) {
+    update(
+      ["achievements", collection],
+      content.achievements[collection].filter((_, itemIndex) => itemIndex !== index),
+    );
+  }
+
+  function moveAchievementItem(collection, index, direction) {
+    const items = [...content.achievements[collection]];
+    const destination = index + direction;
+    if (destination < 0 || destination >= items.length) return;
+    [items[index], items[destination]] = [items[destination], items[index]];
+    update(["achievements", collection], items);
   }
 
   async function saveContent(event) {
@@ -241,6 +395,9 @@ export default function AdminDashboard() {
       <nav className="admin-tabs" aria-label="Admin sections">
         <button className={activeTab === "content" ? "active" : ""} onClick={() => setActiveTab("content")} type="button">
           Site content
+        </button>
+        <button className={activeTab === "achievements" ? "active" : ""} onClick={() => setActiveTab("achievements")} type="button">
+          Achievements
         </button>
         <button className={activeTab === "messages" ? "active" : ""} onClick={() => setActiveTab("messages")} type="button">
           Messages <span>{submissions.filter(item => !item.is_read).length}</span>
@@ -433,6 +590,208 @@ export default function AdminDashboard() {
             {status && <p className="admin-notice success" role="status">{status}</p>}
             <button className="admin-button primary" type="submit" disabled={isSaving}>
               {isSaving ? "Saving…" : "Save all changes"}
+            </button>
+          </footer>
+        </form>
+      )}
+
+      {activeTab === "achievements" && content && (
+        <form className="admin-editor" onSubmit={saveContent}>
+          <section className="admin-panel admin-achievement-intro">
+            <div>
+              <p className="eyebrow muted">Manage your milestones</p>
+              <h2>Add the things you’re proud of.</h2>
+              <p>Pick a section, add an entry, then save. Your first award appears as the featured story.</p>
+            </div>
+            <a className="admin-button" href="/#achievements" target="_blank" rel="noreferrer">
+              Preview public page ↗
+            </a>
+          </section>
+
+          <details className="admin-advanced-settings">
+            <summary>
+              <span>
+                <span className="eyebrow muted">Optional</span>
+                <strong>Page wording & display settings</strong>
+              </span>
+              <span className="admin-advanced-toggle">Customize page text</span>
+            </summary>
+          <section className="admin-panel">
+            <div className="admin-panel-heading">
+              <div><p className="eyebrow muted">Page introduction</p><h2>Achievements hero</h2></div>
+            </div>
+            <div className="admin-fields-grid">
+              <Field label="Hero eyebrow label" value={content.achievements.copy.heroLabel} maxLength={80}
+                onChange={value => update(["achievements", "copy", "heroLabel"], value)} />
+              <Field label="Hero footnote" value={content.achievements.copy.heroFootnote} maxLength={120}
+                onChange={value => update(["achievements", "copy", "heroFootnote"], value)} />
+              <Field label="Title line one" value={content.achievements.copy.heroTitleFirst} maxLength={60}
+                onChange={value => update(["achievements", "copy", "heroTitleFirst"], value)} />
+              <Field label="Title line two" value={content.achievements.copy.heroTitleSecond} maxLength={60}
+                onChange={value => update(["achievements", "copy", "heroTitleSecond"], value)} />
+              <Field label="Explore link text" value={content.achievements.copy.heroExplore} maxLength={80}
+                onChange={value => update(["achievements", "copy", "heroExplore"], value)} />
+            </div>
+            <TextArea label="Hero description" value={content.achievements.copy.heroDescription} maxLength={400} rows={3}
+              onChange={value => update(["achievements", "copy", "heroDescription"], value)} />
+            <div className="admin-project">
+              <div className="admin-panel-heading">
+                <h3>Hero category tags</h3>
+                <button
+                  className="admin-button"
+                  type="button"
+                  disabled={content.achievements.heroCategories.length >= MAX_ACHIEVEMENT_CATEGORIES}
+                  onClick={() => update(
+                    ["achievements", "heroCategories"],
+                    [...content.achievements.heroCategories, ""],
+                  )}
+                >
+                  Add tag
+                </button>
+              </div>
+              {content.achievements.heroCategories.map((category, index) => (
+                <div className="admin-fields-grid" key={`achievement-category-${index}`}>
+                  <Field label={`Tag ${index + 1}`} value={category} maxLength={60}
+                    onChange={value => update(
+                      ["achievements", "heroCategories"],
+                      content.achievements.heroCategories.map((item, itemIndex) => itemIndex === index ? value : item),
+                    )} />
+                  <button
+                    className="admin-text-button danger"
+                    type="button"
+                    onClick={() => update(
+                      ["achievements", "heroCategories"],
+                      content.achievements.heroCategories.filter((_, itemIndex) => itemIndex !== index),
+                    )}
+                  >
+                    Remove tag
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="admin-panel">
+            <div className="admin-panel-heading">
+              <div><p className="eyebrow muted">Section labels</p><h2>Page copy</h2></div>
+            </div>
+            <div className="admin-fields-grid">
+              {[
+                ["awardsLabel", "Awards section heading"],
+                ["timelineLabel", "Milestones section heading"],
+                ["certificationsLabel", "Certifications section heading"],
+                ["academicsLabel", "Academic & community section heading"],
+                ["credentialLinkLabel", "Credential link text"],
+                ["featuredAwardLinkLabel", "Featured award link text"],
+                ["awardLinkLabel", "Other award link text"],
+                ["academicCategoryLabel", "Academic category label"],
+                ["leadershipCategoryLabel", "Leadership category label"],
+                ["recognitionFallback", "Default award category"],
+              ].map(([field, label]) => (
+                <Field
+                  key={field}
+                  label={label}
+                  value={content.achievements.copy[field]}
+                  maxLength={80}
+                  onChange={value => update(["achievements", "copy", field], value)}
+                />
+              ))}
+            </div>
+            <TextArea label="Empty awards message" value={content.achievements.copy.emptyAwardsMessage} maxLength={300} rows={2}
+              onChange={value => update(["achievements", "copy", "emptyAwardsMessage"], value)} />
+          </section>
+          </details>
+
+          <AchievementListEditor
+            heading="Awards & recognition"
+            addLabel="Add award"
+            summaryField="title"
+            items={content.achievements.awards}
+            fields={[
+              { name: "title", label: "What did you achieve?", maxLength: 120, placeholder: "e.g. First place — Campus Hackathon" },
+              { name: "event", label: "Where did it happen?", maxLength: 120, placeholder: "e.g. ABC University Hackathon" },
+              { name: "recognition", label: "Result / recognition", maxLength: 100, placeholder: "e.g. 1st place, finalist, selected" },
+              { name: "year", label: "Year", maxLength: 20, placeholder: "e.g. 2026" },
+              { name: "category", label: "Type", maxLength: 80, placeholder: "e.g. Hackathon, Competition" },
+              { name: "detail", label: "A few details", maxLength: 1200, rows: 3, placeholder: "What you built, contributed, or learned." },
+              { name: "href", label: "Link (optional)", maxLength: 2048, placeholder: "https://..." },
+            ]}
+            onAdd={() => addAchievementItem("awards", {
+              category: "", event: "", recognition: "", year: "", title: "", detail: "", href: "",
+            })}
+            onChange={(index, field, value) => updateAchievementItem("awards", index, field, value)}
+            onMove={(index, direction) => moveAchievementItem("awards", index, direction)}
+            onRemove={index => removeAchievementItem("awards", index)}
+          />
+          <AchievementListEditor
+            heading="Milestones"
+            addLabel="Add milestone"
+            summaryField="title"
+            items={content.achievements.timeline}
+            fields={[
+              { name: "title", label: "What happened?", maxLength: 120, placeholder: "e.g. Launched my first project" },
+              { name: "year", label: "Year", maxLength: 20, placeholder: "e.g. 2026" },
+              { name: "detail", label: "A few details", maxLength: 600, rows: 3, placeholder: "Why this milestone mattered." },
+            ]}
+            onAdd={() => addAchievementItem("timeline", { year: "", title: "", detail: "" })}
+            onChange={(index, field, value) => updateAchievementItem("timeline", index, field, value)}
+            onMove={(index, direction) => moveAchievementItem("timeline", index, direction)}
+            onRemove={index => removeAchievementItem("timeline", index)}
+          />
+          <AchievementListEditor
+            heading="Certifications & courses"
+            addLabel="Add course"
+            summaryField="title"
+            items={content.achievements.certifications}
+            fields={[
+              { name: "title", label: "Course / certificate name", maxLength: 120, placeholder: "e.g. Data Analytics Professional" },
+              { name: "issuer", label: "Who issued it?", maxLength: 120, placeholder: "e.g. Google, Coursera" },
+              { name: "year", label: "Year", maxLength: 20, placeholder: "e.g. 2026" },
+              { name: "href", label: "Credential link (optional)", maxLength: 2048, placeholder: "https://..." },
+            ]}
+            onAdd={() => addAchievementItem("certifications", { title: "", issuer: "", year: "", href: "" })}
+            onChange={(index, field, value) => updateAchievementItem("certifications", index, field, value)}
+            onMove={(index, direction) => moveAchievementItem("certifications", index, direction)}
+            onRemove={index => removeAchievementItem("certifications", index)}
+          />
+          <AchievementListEditor
+            heading="Academic milestones"
+            addLabel="Add milestone"
+            summaryField="title"
+            items={content.achievements.academics}
+            fields={[
+              { name: "title", label: "What did you achieve?", maxLength: 120, placeholder: "e.g. Dean’s list" },
+              { name: "organization", label: "School / organization", maxLength: 120, placeholder: "e.g. ABC University" },
+              { name: "year", label: "Year", maxLength: 20, placeholder: "e.g. 2026" },
+              { name: "detail", label: "A few details (optional)", maxLength: 600, rows: 3 },
+            ]}
+            onAdd={() => addAchievementItem("academics", { title: "", organization: "", year: "", detail: "" })}
+            onChange={(index, field, value) => updateAchievementItem("academics", index, field, value)}
+            onMove={(index, direction) => moveAchievementItem("academics", index, direction)}
+            onRemove={index => removeAchievementItem("academics", index)}
+          />
+          <AchievementListEditor
+            heading="Leadership & community"
+            addLabel="Add role"
+            summaryField="title"
+            items={content.achievements.leadership}
+            fields={[
+              { name: "title", label: "Your role", maxLength: 120, placeholder: "e.g. Club coordinator" },
+              { name: "organization", label: "Group / organization", maxLength: 120, placeholder: "e.g. Developer Club" },
+              { name: "year", label: "Year", maxLength: 20, placeholder: "e.g. 2026" },
+              { name: "detail", label: "What did you do? (optional)", maxLength: 600, rows: 3 },
+            ]}
+            onAdd={() => addAchievementItem("leadership", { title: "", organization: "", year: "", detail: "" })}
+            onChange={(index, field, value) => updateAchievementItem("leadership", index, field, value)}
+            onMove={(index, direction) => moveAchievementItem("leadership", index, direction)}
+            onRemove={index => removeAchievementItem("leadership", index)}
+          />
+
+          <footer className="admin-save-bar">
+            <p className="eyebrow muted">{updatedAt ? `Last saved ${new Date(updatedAt).toLocaleString()}` : "Not saved yet"}</p>
+            {status && <p className="admin-notice success" role="status">{status}</p>}
+            <button className="admin-button primary" type="submit" disabled={isSaving}>
+              {isSaving ? "Saving…" : "Save achievements"}
             </button>
           </footer>
         </form>
