@@ -38,10 +38,22 @@ The admin panel is available at `/admin`; signed-out visitors are redirected to
 Generate the session secret with `openssl rand -hex 32`. Do not commit these
 values.
 
-The dashboard edits homepage text, project details/links, skills, contact and
-social links, footer copy, and search metadata. It also provides a protected
-inbox to review, mark read/unread, and delete contact messages. Changes are
-stored in MongoDB and reflected by the public site on the next request.
+The dashboard edits rotating hero headline pairs, introduction text, project
+details/links and local thumbnail images, the About profile photo, skills,
+contact and social links, footer copy, search metadata, and the complete
+Achievements page. Achievements management includes page copy, award stories,
+milestones, certifications, academic items, and leadership/community roles.
+Images are compressed and stored with the site content in MongoDB. The
+dashboard also provides a protected inbox to review, mark read/unread, and
+delete contact messages. Changes are stored in MongoDB and reflected by the
+public site on the next request.
+
+## Achievements
+
+Manage achievements from the **Achievements** tab at `/admin`. The first award
+is featured on the public page; later awards appear as cards. Older saved
+site-content records that predate achievements automatically use the default
+copy and empty lists until you add real details.
 
 Run the app with `npm run dev`. For production, deploy as a Next.js Node.js
 application (not a static export) with the same environment variables. Contact

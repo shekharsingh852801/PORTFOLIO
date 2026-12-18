@@ -1,0 +1,558 @@
+.page {
+  position: relative;
+  z-index: 1;
+  overflow: clip;
+  color: var(--fg);
+}
+
+.hero {
+  display: flex;
+  min-height: min(850px, 100svh);
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12vh 5vw 7vh;
+}
+
+.heroLabel,
+.highlightsLabel,
+.sectionLabel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.heroLabel {
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.heroBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, .34fr);
+  align-items: end;
+  gap: 4vw;
+  padding: 8vh 0;
+}
+
+.heroFooter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 16px 32px;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.heroExplore {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 12px;
+  transition: color .25s;
+}
+
+.heroExplore:hover {
+  color: var(--fg);
+}
+
+.heroExplore span {
+  color: rgb(var(--accent));
+  transition: transform .25s var(--ease-out);
+}
+
+.heroExplore:hover span {
+  transform: translateY(3px);
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: clamp(72px, 12vw, 176px);
+  line-height: .78;
+}
+
+.heroTitleLine {
+  display: block;
+  overflow: hidden;
+  padding-block: .12em;
+  margin-block: -.12em;
+}
+
+.heroTitleLine + .heroTitleLine {
+  margin-left: .3em;
+}
+
+.heroTitleWords,
+.heroCopyWords {
+  display: inline;
+}
+
+.revealWord {
+  display: inline-block;
+  margin-right: .24em;
+  transform: translateY(115%);
+}
+
+.period {
+  color: rgb(var(--accent));
+  font-style: normal;
+}
+
+.heroDescription {
+  max-width: 360px;
+  margin: 0;
+  color: var(--muted);
+  font: 300 clamp(16px, 1.5vw, 20px)/1.55 "Inter Tight", Inter, sans-serif;
+}
+
+.highlightsLabel {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.rule {
+  width: 28px;
+  height: 1px;
+  flex: 0 0 auto;
+  background: currentColor;
+}
+
+.heroCategories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.heroCategories span {
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font: 400 9px/1.4 "DM Mono", monospace;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  transition: border-color .25s, color .25s, transform .25s var(--ease-out);
+}
+
+.heroCategories span:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--accent), .6);
+  color: var(--fg);
+}
+
+.section {
+  padding: 12vh 5vw;
+}
+
+.sectionLabel {
+  margin-bottom: 5vh;
+}
+
+.sectionLabel h2 {
+  margin: 0;
+  font: inherit;
+}
+
+.sectionLabel > span:last-child {
+  margin-left: auto;
+}
+
+.timeline {
+  position: relative;
+  padding-left: clamp(30px, 5vw, 72px);
+  --ach-timeline-progress: 0;
+}
+
+.timelineTrack {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.timelineTrack::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--accent));
+  content: "";
+  transform: scaleY(var(--ach-timeline-progress));
+  transform-origin: top;
+}
+
+.timelineItem {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(90px, .25fr) minmax(0, 1fr);
+  gap: 24px;
+  padding: 0 0 6vh;
+}
+
+.timelineItem:last-child {
+  padding-bottom: 0;
+}
+
+.timelineItem::before {
+  position: absolute;
+  top: 4px;
+  left: calc(clamp(30px, 5vw, 72px) * -1 - 4px);
+  width: 9px;
+  height: 9px;
+  border: 1px solid rgb(var(--accent));
+  border-radius: 50%;
+  background: var(--bg);
+  content: "";
+}
+
+.timelineYear {
+  padding-top: 4px;
+}
+
+.timelineItem h3 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 54px);
+}
+
+.timelineItem p {
+  max-width: 620px;
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+
+.cardGrid,
+.awardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.awardCollection {
+  display: grid;
+  gap: 14px;
+}
+
+.featuredAward {
+  position: relative;
+  display: flex;
+  min-height: 430px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 36px;
+  padding: clamp(24px, 5vw, 64px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse at 88% 82%, rgba(var(--accent), .17), transparent 42%),
+    linear-gradient(135deg, rgba(var(--accent), .075), transparent 62%);
+  transition: transform .35s var(--ease-out), border-color .35s;
+}
+
+.featuredAward:hover {
+  transform: translateY(-4px);
+  border-color: rgba(var(--accent), .6);
+}
+
+.featuredAward:focus-within {
+  border-color: rgba(var(--accent), .75);
+}
+
+.featuredAwardBody {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+}
+
+.featuredAward h3 {
+  max-width: 760px;
+  margin: 0;
+  font-size: clamp(48px, 8vw, 108px);
+}
+
+.featuredIndex {
+  position: absolute;
+  right: clamp(24px, 5vw, 64px);
+  bottom: 42px;
+  color: rgba(var(--accent), .32);
+  font: 300 clamp(90px, 18vw, 240px)/.8 "Inter Tight", Inter, sans-serif;
+  letter-spacing: -.08em;
+}
+
+.card,
+.awardCard {
+  display: flex;
+  min-height: 250px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 36px;
+  padding: clamp(22px, 3vw, 40px);
+  border: 1px solid var(--line);
+  background: linear-gradient(145deg, rgba(var(--accent), .035), transparent 70%);
+  transition: transform .35s var(--ease-out), border-color .35s, background .35s;
+}
+
+.card:hover,
+.awardCard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(var(--accent), .6);
+  background: linear-gradient(145deg, rgba(var(--accent), .08), transparent 70%);
+}
+
+.awardCard:focus-within {
+  border-color: rgba(var(--accent), .75);
+}
+
+.cardMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.card h3,
+.awardCard h3 {
+  max-width: 720px;
+  margin: 0;
+  font-size: clamp(34px, 5vw, 68px);
+}
+
+.featuredAward .cardMeta,
+.featuredAward .cardLink {
+  position: relative;
+  z-index: 1;
+}
+
+.awardEvent {
+  margin: 10px 0 0;
+  color: var(--fg);
+  font-size: 14px;
+}
+
+.cardLink {
+  width: fit-content;
+  padding-bottom: 3px;
+  border-bottom: 1px solid currentColor;
+  font-size: 12px;
+  transition: color .25s;
+}
+
+.cardLink:hover {
+  color: rgb(var(--accent));
+}
+
+.awardCard {
+  min-height: 340px;
+}
+
+.awardRecognition {
+  margin: 0 0 14px;
+  color: rgb(var(--accent));
+}
+
+.awardDetail {
+  max-width: 520px;
+  margin: 16px 0 0;
+  color: var(--muted);
+}
+
+.emptyState {
+  max-width: 660px;
+  margin: 0;
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font: 300 clamp(20px, 3vw, 32px)/1.35 "Inter Tight", Inter, sans-serif;
+}
+
+.compactList {
+  border-top: 1px solid var(--line);
+}
+
+.compactItem {
+  display: grid;
+  grid-template-columns: minmax(140px, .3fr) minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: baseline;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.compactItem h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.compactItem p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.page [data-ach-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+:global([data-motion="off"]) .page [data-ach-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+:global([data-motion="off"]) .page .revealWord {
+  transform: none;
+  transition: none;
+}
+
+:global([data-motion="off"]) .card:hover,
+:global([data-motion="off"]) .awardCard:hover,
+:global([data-motion="off"]) .featuredAward:hover {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page [data-ach-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .page .revealWord {
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .heroTitle {
+    font-size: clamp(64px, 11vw, 130px);
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    min-height: 88svh;
+    padding: 9vh 5vw 6vh;
+  }
+
+  .heroLabel {
+    font-size: 8px;
+  }
+
+  .heroBody {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 7vh 0;
+  }
+
+  .heroExplore {
+    font-size: 8px;
+  }
+
+  .heroTitle {
+    font-size: clamp(52px, 14vw, 96px);
+  }
+
+  .heroTitleLine + .heroTitleLine {
+    margin-left: .14em;
+  }
+
+  .heroDescription {
+    max-width: 540px;
+    font-size: 16px;
+  }
+
+  .heroFooter {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .heroCategories {
+    gap: 7px;
+  }
+
+  .heroCategories span {
+    padding: 6px 9px;
+    font-size: 8px;
+  }
+
+  .featuredAward {
+    min-height: 380px;
+    padding: 24px;
+  }
+
+  .featuredAward h3 {
+    font-size: clamp(44px, 11vw, 72px);
+  }
+
+  .featuredIndex {
+    right: 20px;
+    bottom: 30px;
+    font-size: 120px;
+  }
+
+  .section {
+    padding: 9vh 5vw;
+  }
+
+  .sectionLabel {
+    gap: 8px;
+    font-size: 8px;
+  }
+
+  .rule {
+    width: 18px;
+  }
+
+  .timeline {
+    padding-left: 26px;
+  }
+
+  .timelineItem {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-bottom: 5vh;
+  }
+
+  .timelineItem::before {
+    left: -30px;
+  }
+
+  .cardGrid,
+  .awardGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .card,
+  .awardCard {
+    min-height: 240px;
+    padding: 24px;
+  }
+
+  .featuredAward .cardMeta,
+  .awardCard .cardMeta {
+    font-size: 8px;
+  }
+
+  .compactItem {
+    grid-template-columns: 1fr auto;
+    gap: 8px 14px;
+  }
+
+  .compactCategory {
+    grid-column: 1;
+  }
+
+  .compactItem > div {
+    grid-column: 1;
+  }
+
+  .compactYear {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+}
