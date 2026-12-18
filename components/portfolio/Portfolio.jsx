@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { init } from "../../lib/portfolio/effects";
 import { Chrome } from "./Chrome";
+import AchievementsSection from "./AchievementsSection";
 import {
   AboutSection,
   ContactSection,
@@ -30,6 +31,7 @@ export default function Portfolio({ siteContent }) {
         <IntroSection content={siteContent} />
         <WorkSection content={siteContent} />
         <AboutSection content={siteContent} />
+        <AchievementsSection content={siteContent} />
         <ContactSection content={siteContent} />
       </main>
       <Footer content={siteContent} />

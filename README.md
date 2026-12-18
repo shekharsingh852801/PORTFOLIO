@@ -46,6 +46,18 @@ provides a protected inbox to review, mark read/unread, and delete contact
 messages. Changes are stored in MongoDB and reflected by the public site on the
 next request.
 
+## Achievements
+
+The public achievements section is populated from
+`lib/portfolio/achievements-data.mjs` (it is separate from the admin CMS).
+Add real entries to its `awards` array for hackathon results, competitions,
+startup ventures, or other recognition. Each entry uses `category`, `event`,
+`recognition`, `year`, `title`, `detail`, and an optional `href`. The first
+entry is displayed as the featured story; later entries appear as cards.
+Milestones, certifications, academic items, and community roles can be added
+to their corresponding arrays in the same file. Leave arrays empty until you
+have real details to publish.
+
 Run the app with `npm run dev`. For production, deploy as a Next.js Node.js
 application (not a static export) with the same environment variables. Contact
 submissions are limited to three per email address in a ten-minute window;

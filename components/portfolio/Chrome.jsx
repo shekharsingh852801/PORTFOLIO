@@ -15,6 +15,7 @@ export function Chrome({ brandName }) {
         <nav className="desktop-nav eyebrow" aria-label="Main navigation">
           <a href="#work">Work</a>
           <a href="#about">About</a>
+          <a href="#achievements">Achievements</a>
           <a href="#work">Playground</a>
           <a href="#contact">Contact</a>
           <button className="motion-toggle eyebrow" id="motion-toggle" type="button" aria-pressed="true">
@@ -32,6 +33,7 @@ export function Chrome({ brandName }) {
         </button>
         <a className="display" href="#work">Work</a>
         <a className="display" href="#about">About</a>
+        <a className="display" href="#achievements">Achievements</a>
         <a className="display" href="#contact">Contact</a>
       </nav>
 

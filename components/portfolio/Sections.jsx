@@ -29,6 +29,9 @@ export function IntroSection({ content }) {
           {content.intro.text}
         </p>
         <span className="section-index eyebrow muted">{content.intro.label}</span>
+        <a className="intro-scroll eyebrow muted" href="#work">
+          Scroll to see selected work <span aria-hidden="true">↓</span>
+        </a>
       </div>
     </section>
   );
