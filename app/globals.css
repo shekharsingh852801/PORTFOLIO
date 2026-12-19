@@ -971,6 +971,24 @@ body.is-work-active #theme-toggle { visibility: hidden; }
 .admin-achievement-item .admin-field input::placeholder,
 .admin-achievement-item .admin-field textarea::placeholder { color: var(--muted); opacity: .7; }
 .admin-fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.admin-about-photo { display: grid; gap: 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+.admin-about-photo h3 { margin: 4px 0 0; font-size: 16px; font-weight: 400; }
+.admin-about-photo > p { max-width: 640px; margin: 0; color: var(--muted); line-height: 1.6; }
+.admin-about-photo-editor { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: 24px; align-items: center; }
+.admin-about-photo-preview { position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+.admin-about-photo-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.admin-about-photo-frame { position: absolute; inset: 0; border: 1px solid rgba(255, 255, 255, .18); pointer-events: none; }
+.admin-about-photo-controls { display: grid; gap: 18px; }
+.admin-about-photo-controls .admin-field > span { display: flex; justify-content: space-between; gap: 12px; }
+.admin-about-photo-controls output { color: var(--fg); }
+.admin-about-photo-controls input[type="range"] {
+  width: 100%;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: rgb(var(--accent));
+}
 .admin-project { display: grid; gap: 18px; padding-top: 20px; border-top: 1px solid var(--line); }
 .admin-image-field { display: grid; gap: 12px; }
 .admin-image-field > p { margin: 0; }
@@ -1036,6 +1054,8 @@ body.is-work-active #theme-toggle { visibility: hidden; }
   .admin-achievement-item-meta { margin-left: 0; }
   .admin-achievement-item-body { padding: 14px; }
   .admin-achievement-item-body .admin-item-actions { justify-content: flex-start; flex-wrap: wrap; gap: 16px; }
+  .admin-about-photo-editor { grid-template-columns: minmax(0, 1fr); }
+  .admin-about-photo-preview { width: min(220px, 100%); }
   .admin-save-bar { flex-wrap: wrap; }
   .admin-save-bar .admin-notice { order: 3; width: 100%; margin: 0; }
   .admin-message { padding: 18px; }
