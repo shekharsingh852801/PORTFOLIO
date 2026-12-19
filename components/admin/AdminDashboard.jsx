@@ -5,10 +5,12 @@ import {
   MAX_ACHIEVEMENT_CATEGORIES,
   MAX_ACHIEVEMENT_ITEMS,
   MAX_CONTENT_IMAGE_DATA_URL_LENGTH,
+  MAX_ABOUT_PHOTO_DATA_URL_LENGTH,
 } from "../../lib/content/site-content-schema.mjs";
 
 const MAX_CONTENT_IMAGE_FILE_SIZE = 12 * 1024 * 1024;
 const MAX_CONTENT_IMAGE_DIMENSION = 1280;
+const MAX_ABOUT_PHOTO_FILE_SIZE = 5 * 1024 * 1024;
 
 async function encodeContentImage(file) {
   if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
@@ -42,6 +44,43 @@ async function encodeContentImage(file) {
       scale *= 0.8;
     }
     throw new Error("This image could not be compressed enough. Choose a smaller image.");
+  } finally {
+    bitmap.close();
+  }
+}
+
+async function encodeAboutPhoto(file) {
+  if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
+  if (file.size > MAX_ABOUT_PHOTO_FILE_SIZE) throw new Error("Choose a photo smaller than 5 MB.");
+
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error("This photo could not be opened. Try a PNG, JPEG, or WebP image.");
+  }
+
+  try {
+    if (bitmap.width * bitmap.height > 20_000_000) {
+      throw new Error("Choose a photo with dimensions below 20 megapixels.");
+    }
+
+    const canvas = document.createElement("canvas");
+    let scale = Math.min(1, MAX_CONTENT_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height));
+    for (let resize = 0; resize < 7; resize++) {
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Photo processing is unavailable in this browser.");
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+      for (let quality = 0.82; quality >= 0.42; quality -= 0.1) {
+        const dataUrl = canvas.toDataURL("image/webp", quality);
+        if (dataUrl.length <= MAX_ABOUT_PHOTO_DATA_URL_LENGTH) return dataUrl;
+      }
+      scale *= 0.8;
+    }
+    throw new Error("This photo could not be compressed enough. Choose another image.");
   } finally {
     bitmap.close();
   }
@@ -271,6 +310,23 @@ export default function AdminDashboard() {
     }
   }
 
+  async function uploadAboutPhoto(event) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    setError("");
+    try {
+      const photo = await encodeAboutPhoto(file);
+      update(["about", "photo"], photo);
+      update(["about", "photoPosition"], { x: 50, y: 50 });
+    } catch (uploadError) {
+      setError(uploadError.message || "Unable to process this photo.");
+    } finally {
+      input.value = "";
+    }
+  }
+
   function updateHeroRole(index, field, value) {
     const roles = content.hero.roles.map((role, roleIndex) =>
       roleIndex === index ? { ...role, [field]: value } : role,
@@ -376,6 +432,8 @@ export default function AdminDashboard() {
     await fetch("/api/admin/auth", { method: "DELETE" });
     window.location.assign("/admin/login");
   }
+
+  const aboutPhotoPosition = content?.about.photoPosition ?? { x: 50, y: 50 };
 
   if (isLoading) {
     return <main className="admin-shell"><p className="eyebrow muted">Loading admin…</p></main>;
@@ -529,6 +587,88 @@ export default function AdminDashboard() {
 
           <section className="admin-panel">
             <div className="admin-panel-heading"><div><p className="eyebrow muted">04 · About</p><h2>Profile & skills</h2></div></div>
+            <div className="admin-about-photo">
+              <div className="admin-panel-heading">
+                <div>
+                  <p className="eyebrow muted">Profile photo</p>
+                  <h3>Choose and frame your photo</h3>
+                </div>
+                {content.about.photo && (
+                  <button
+                    className="admin-text-button danger"
+                    type="button"
+                    onClick={() => {
+                      update(["about", "photo"], "");
+                      update(["about", "photoPosition"], { x: 50, y: 50 });
+                    }}
+                  >
+                    Remove photo
+                  </button>
+                )}
+              </div>
+              <label className="admin-field">
+                <span className="eyebrow muted">Upload image · max 5 MB</span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadAboutPhoto} />
+              </label>
+              <p className="eyebrow muted">
+                Portrait and landscape photos are both supported. Adjust the crop below to choose what appears in the 4:5 frame.
+              </p>
+              {content.about.photo && (
+                <div className="admin-about-photo-editor">
+                  <div className="admin-about-photo-preview">
+                    <img
+                      src={content.about.photo}
+                      alt="About profile photo crop preview"
+                      style={{
+                        objectPosition: `${aboutPhotoPosition.x}% ${aboutPhotoPosition.y}%`,
+                      }}
+                    />
+                    <span className="admin-about-photo-frame" aria-hidden="true" />
+                  </div>
+                  <div className="admin-about-photo-controls">
+                    <label className="admin-field">
+                      <span className="eyebrow muted">
+                        Horizontal framing <output>{aboutPhotoPosition.x}%</output>
+                      </span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={aboutPhotoPosition.x}
+                        onChange={event => update(
+                          ["about", "photoPosition"],
+                          { ...aboutPhotoPosition, x: Number(event.target.value) },
+                        )}
+                        aria-label="Horizontal photo framing"
+                      />
+                    </label>
+                    <label className="admin-field">
+                      <span className="eyebrow muted">
+                        Vertical framing <output>{aboutPhotoPosition.y}%</output>
+                      </span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={aboutPhotoPosition.y}
+                        onChange={event => update(
+                          ["about", "photoPosition"],
+                          { ...aboutPhotoPosition, y: Number(event.target.value) },
+                        )}
+                        aria-label="Vertical photo framing"
+                      />
+                    </label>
+                    <button
+                      className="admin-text-button"
+                      type="button"
+                      onClick={() => update(["about", "photoPosition"], { x: 50, y: 50 })}
+                    >
+                      Reset framing
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
             <div className="admin-fields-grid">
               <Field label="About title line one" value={content.about.titleFirst} maxLength={50}
                 onChange={value => update(["about", "titleFirst"], value)} />

@@ -164,3 +164,27 @@ test("site content validation rejects invalid rotating hero roles", () => {
   tooManyRoles.hero.roles = Array.from({ length: 11 }, () => ({ first: "One", second: "Two" }));
   assert.equal(validateSiteContent(tooManyRoles), null);
 });
+
+test("site content validation supports and bounds About photo framing", () => {
+  const legacy = structuredClone(DEFAULT_SITE_CONTENT);
+  delete legacy.about.photo;
+  delete legacy.about.photoPosition;
+  const normalizedLegacy = validateSiteContent(legacy);
+  assert.equal(normalizedLegacy.about.photo, "");
+  assert.deepEqual(normalizedLegacy.about.photoPosition, { x: 50, y: 50 });
+
+  const withPhoto = structuredClone(DEFAULT_SITE_CONTENT);
+  withPhoto.about.photo = "data:image/webp;base64,AAAA";
+  withPhoto.about.photoPosition = { x: 24, y: 76 };
+  const normalizedPhoto = validateSiteContent(withPhoto);
+  assert.equal(normalizedPhoto.about.photo, withPhoto.about.photo);
+  assert.deepEqual(normalizedPhoto.about.photoPosition, { x: 24, y: 76 });
+
+  const unsafePhoto = structuredClone(withPhoto);
+  unsafePhoto.about.photo = "data:image/svg+xml;base64,PHN2Zz4=";
+  assert.equal(validateSiteContent(unsafePhoto), null);
+
+  const outOfBoundsPosition = structuredClone(withPhoto);
+  outOfBoundsPosition.about.photoPosition.x = 101;
+  assert.equal(validateSiteContent(outOfBoundsPosition), null);
+});
