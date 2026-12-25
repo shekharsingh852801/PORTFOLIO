@@ -9,12 +9,15 @@ import {
 } from "../../lib/content/site-content-schema.mjs";
 
 const MAX_CONTENT_IMAGE_FILE_SIZE = 12 * 1024 * 1024;
+const MAX_PROJECT_IMAGE_FILE_SIZE = 20 * 1024 * 1024;
 const MAX_CONTENT_IMAGE_DIMENSION = 1280;
 const MAX_ABOUT_PHOTO_FILE_SIZE = 5 * 1024 * 1024;
 
-async function encodeContentImage(file) {
+async function encodeContentImage(file, maxFileSize = MAX_CONTENT_IMAGE_FILE_SIZE) {
   if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
-  if (file.size > MAX_CONTENT_IMAGE_FILE_SIZE) throw new Error("Choose an image smaller than 12 MB.");
+  if (file.size > maxFileSize) {
+    throw new Error(`Choose an image smaller than ${maxFileSize / (1024 * 1024)} MB.`);
+  }
 
   let bitmap;
   try {
@@ -294,14 +297,14 @@ export default function AdminDashboard() {
     update(["work", "projects"], projects);
   }
 
-  async function uploadContentImage(event, onUpload) {
+  async function uploadContentImage(event, onUpload, maxFileSize = MAX_CONTENT_IMAGE_FILE_SIZE) {
     const input = event.currentTarget;
     const file = input.files?.[0];
     if (!file) return;
 
     setError("");
     try {
-      const image = await encodeContentImage(file);
+      const image = await encodeContentImage(file, maxFileSize);
       onUpload(image);
     } catch (uploadError) {
       setError(uploadError.message || "Unable to process this project image.");
@@ -567,7 +570,11 @@ export default function AdminDashboard() {
                   <label className="admin-field">
                     <span className="eyebrow muted">Project thumbnail (local image)</span>
                     <input type="file" accept="image/png,image/jpeg,image/webp,image/gif"
-                      onChange={event => uploadContentImage(event, image => updateProject(index, "image", image))} />
+                      onChange={event => uploadContentImage(
+                        event,
+                        image => updateProject(index, "image", image),
+                        MAX_PROJECT_IMAGE_FILE_SIZE,
+                      )} />
                   </label>
                   {project.image && (
                     <div className="admin-image-preview">
