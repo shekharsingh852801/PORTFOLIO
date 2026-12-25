@@ -438,13 +438,13 @@ body.is-work-active #theme-toggle { visibility: hidden; }
 }
 .project-copy h3 {
   margin: 0 0 14px;
-  font: 300 clamp(36px, 5.1vw, 80px)/.95 "Inter Tight", sans-serif;
+  font: 300 clamp(28px, 3.4vw, 48px)/.95 "Inter Tight", sans-serif;
   letter-spacing: -.04em;
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
-.noscript-project h3 { overflow-wrap: anywhere; }
-.project-title-word { white-space: normal; }
+.noscript-project h3 { overflow-wrap: normal; }
+.project-title-word { white-space: nowrap; }
 .project-title-letter { display: inline-block; }
 .project-meta { display: block; }
 .project-copy p { max-width: 320px; margin: 14px 0 22px; color: var(--muted); font-size: 13px; }
