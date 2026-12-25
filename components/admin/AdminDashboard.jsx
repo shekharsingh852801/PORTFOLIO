@@ -243,6 +243,7 @@ function AchievementListEditor({
 
 export default function AdminDashboard() {
   const [content, setContent] = useState(null);
+  const [skillsDraft, setSkillsDraft] = useState("");
   const [submissions, setSubmissions] = useState([]);
   const [activeTab, setActiveTab] = useState("content");
   const [isLoading, setIsLoading] = useState(true);
@@ -270,6 +271,7 @@ export default function AdminDashboard() {
       if (!contentResponse.ok) throw new Error(contentResult.error || "Unable to load site content.");
       if (!submissionResponse.ok) throw new Error(submissionResult.error || "Unable to load messages.");
       setContent(contentResult.content);
+      setSkillsDraft(contentResult.content.about.skills.join(", "));
       setUpdatedAt(contentResult.updatedAt);
       setSubmissions(submissionResult.submissions);
     } catch (loadError) {
@@ -378,10 +380,17 @@ export default function AdminDashboard() {
     setError("");
     setStatus("");
     try {
+      const contentToSave = {
+        ...content,
+        about: {
+          ...content.about,
+          skills: skillsDraft.split(",").map(skill => skill.trim()).filter(Boolean),
+        },
+      };
       const response = await fetch("/api/admin/content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(content),
+        body: JSON.stringify(contentToSave),
       });
       const result = await response.json();
       if (response.status === 401) {
@@ -390,6 +399,7 @@ export default function AdminDashboard() {
       }
       if (!response.ok) throw new Error(result.error || "Unable to save site content.");
       setContent(result.content);
+      setSkillsDraft(result.content.about.skills.join(", "));
       setUpdatedAt(result.updatedAt);
       setStatus("Changes saved. The public site now shows this content.");
     } catch (saveError) {
@@ -718,8 +728,8 @@ export default function AdminDashboard() {
               onChange={value => update(["about", "paragraphs"], [content.about.paragraphs[0], value])} />
             <TextArea label="Short profile summary" value={content.about.summary} maxLength={240} rows={2}
               onChange={value => update(["about", "summary"], value)} />
-            <Field label="Skills (comma-separated, max 12)" value={content.about.skills.join(", ")} maxLength={500}
-              onChange={value => update(["about", "skills"], value.split(",").map(skill => skill.trim()).filter(Boolean))} />
+            <Field label="Skills (comma-separated, max 12)" value={skillsDraft} maxLength={500}
+              onChange={setSkillsDraft} />
           </section>
 
           <section className="admin-panel">
