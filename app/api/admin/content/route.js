@@ -4,7 +4,7 @@ import { DEFAULT_SITE_CONTENT, validateSiteContent } from "../../../../lib/conte
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-const MAX_CONTENT_REQUEST_BYTES = 4 * 1024 * 1024;
+const MAX_CONTENT_REQUEST_BYTES = 15 * 1024 * 1024;
 
 function authFailure(auth) {
   if (auth.status === 503) console.error("Admin API is not configured:", auth.cause.message);

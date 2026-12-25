@@ -13,7 +13,11 @@ const MAX_PROJECT_IMAGE_FILE_SIZE = 20 * 1024 * 1024;
 const MAX_CONTENT_IMAGE_DIMENSION = 1280;
 const MAX_ABOUT_PHOTO_FILE_SIZE = 5 * 1024 * 1024;
 
-async function encodeContentImage(file, maxFileSize = MAX_CONTENT_IMAGE_FILE_SIZE) {
+async function encodeContentImage(
+  file,
+  maxFileSize = MAX_CONTENT_IMAGE_FILE_SIZE,
+  maxDataUrlLength = MAX_ABOUT_PHOTO_DATA_URL_LENGTH,
+) {
   if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
   if (file.size > maxFileSize) {
     throw new Error(`Choose an image smaller than ${maxFileSize / (1024 * 1024)} MB.`);
@@ -297,14 +301,19 @@ export default function AdminDashboard() {
     update(["work", "projects"], projects);
   }
 
-  async function uploadContentImage(event, onUpload, maxFileSize = MAX_CONTENT_IMAGE_FILE_SIZE) {
+  async function uploadContentImage(
+    event,
+    onUpload,
+    maxFileSize = MAX_CONTENT_IMAGE_FILE_SIZE,
+    maxDataUrlLength = MAX_ABOUT_PHOTO_DATA_URL_LENGTH,
+  ) {
     const input = event.currentTarget;
     const file = input.files?.[0];
     if (!file) return;
 
     setError("");
     try {
-      const image = await encodeContentImage(file, maxFileSize);
+      const image = await encodeContentImage(file, maxFileSize, maxDataUrlLength);
       onUpload(image);
     } catch (uploadError) {
       setError(uploadError.message || "Unable to process this project image.");
@@ -574,6 +583,7 @@ export default function AdminDashboard() {
                         event,
                         image => updateProject(index, "image", image),
                         MAX_PROJECT_IMAGE_FILE_SIZE,
+                        MAX_CONTENT_IMAGE_DATA_URL_LENGTH,
                       )} />
                   </label>
                   {project.image && (
@@ -584,7 +594,7 @@ export default function AdminDashboard() {
                       </button>
                     </div>
                   )}
-                  <p className="eyebrow muted">Images are compressed to fit under 280 KB and stored with site content.</p>
+                  <p className="eyebrow muted">Images are compressed to fit under 10 MB and stored with site content.</p>
                 </div>
                 <TextArea label="Description (wrap words in ** to highlight)" value={project.desc} maxLength={1200}
                   onChange={value => updateProject(index, "desc", value)} rows={3} />

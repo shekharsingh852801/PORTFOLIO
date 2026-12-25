@@ -6,7 +6,11 @@ import {
   verifyAdminPassword,
   verifyAdminSession,
 } from "../lib/auth/admin-auth.mjs";
-import { DEFAULT_SITE_CONTENT, validateSiteContent } from "../lib/content/site-content-schema.mjs";
+import {
+  DEFAULT_SITE_CONTENT,
+  MAX_CONTENT_IMAGE_DATA_URL_LENGTH,
+  validateSiteContent,
+} from "../lib/content/site-content-schema.mjs";
 
 test("admin sessions are signed, expire, and reject tampering", () => {
   const secret = "a".repeat(32);
@@ -117,8 +121,13 @@ test("site content validation accepts compressed project images and rejects unsa
   unsafePath.work.projects[0].image = "/\\external.example/image.webp";
   assert.equal(validateSiteContent(unsafePath), null);
 
+  const maxImage = structuredClone(DEFAULT_SITE_CONTENT);
+  const prefix = "data:image/webp;base64,";
+  maxImage.work.projects[0].image = `${prefix}${"A".repeat(MAX_CONTENT_IMAGE_DATA_URL_LENGTH - prefix.length)}`;
+  assert.ok(validateSiteContent(maxImage));
+
   const oversizedImage = structuredClone(DEFAULT_SITE_CONTENT);
-  oversizedImage.work.projects[0].image = `data:image/webp;base64,${"A".repeat(280 * 1024)}`;
+  oversizedImage.work.projects[0].image = `${prefix}${"A".repeat(MAX_CONTENT_IMAGE_DATA_URL_LENGTH - prefix.length + 1)}`;
   assert.equal(validateSiteContent(oversizedImage), null);
 });
 
