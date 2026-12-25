@@ -3,8 +3,6 @@
 import { useEffect } from "react";
 import styles from "./AchievementsSection.module.css";
 
-const ACHIEVEMENT_ANIMATION_SPEED = 0.7;
-
 function AnimatedWords({ text, className }) {
   return (
     <span className={className} aria-hidden="true">
@@ -203,7 +201,7 @@ export default function AchievementsSection({ content }) {
       const progress = clamp(value);
       return progress * progress * (3 - 2 * progress);
     };
-    const scrubProgress = value => clamp(0.5 + (value - 0.5) * ACHIEVEMENT_ANIMATION_SPEED);
+    const scrubProgress = value => clamp(value);
 
     const updateScrollProgress = () => {
       const viewportHeight = window.innerHeight;
