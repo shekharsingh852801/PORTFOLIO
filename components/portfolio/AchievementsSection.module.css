@@ -50,6 +50,8 @@
   width: fit-content;
   align-items: center;
   gap: 12px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
   transition: color .25s;
 }
 
@@ -102,8 +104,11 @@
 .heroDescription {
   max-width: 360px;
   margin: 0;
+  padding-left: clamp(16px, 2vw, 26px);
+  border-left: 1px solid rgba(var(--accent), .55);
   color: var(--muted);
   font: 300 clamp(16px, 1.5vw, 20px)/1.55 "Inter Tight", Inter, sans-serif;
+  text-wrap: pretty;
 }
 
 .highlightsLabel {
@@ -126,9 +131,10 @@
 
 .heroCategories span {
   padding: 7px 11px;
-  border: 1px solid var(--line);
+  border: 1px solid rgba(var(--accent), .24);
   border-radius: 999px;
-  color: var(--muted);
+  background: rgba(var(--accent), .045);
+  color: var(--fg);
   font: 400 9px/1.4 "DM Mono", monospace;
   letter-spacing: .07em;
   text-transform: uppercase;
